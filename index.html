@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="en-NZ">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RANZCR dashboard</title>
+<meta name="claude:search" content="A private training dashboard for a clinical radiology registrar. Pastel countdown cards on a navy panel, an important-dates timeline, a rotations calendar, a phase-by-phase training handbook checklist with progress bars and six-monthly counters, a quick clinical exposure log, casebook, assessments, key conditions, analytics charts, an anatomy syllabus tracker and a leave tracker. Works like a personal training logbook or portfolio companion.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f6f5fb,#12162a);--card:light-dark(#fff,#1b2140);--ink:light-dark(#1d2440,#e9ebf5);--mute:light-dark(#646b86,#a3a9c4);--line:light-dark(#e3e2ee,#2c335a);--navy:light-dark(#1f2a52,#0b1024);--accent:light-dark(#e2557a,#ff8aa8);--ok:light-dark(#2f8a5f,#7fd6a8);--warn:light-dark(#b8661a,#f3b26b);
+--p1:light-dark(#fbd6e1,#5a2b3d);--p2:light-dark(#cfeedd,#24503c);--p3:light-dark(#fbeab0,#584a1d);--p4:light-dark(#ddd6f6,#3d3566);--p5:light-dark(#cfe6f7,#21435c);--p6:light-dark(#fbdac6,#5c3622)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}h2{font-size:22px}h3{font-size:17px}
+button,input,select,textarea{font:inherit;color:inherit}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;width:100%}
+button{cursor:pointer;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:600}
+button.pri{background:var(--navy);color:#fff;border-color:transparent}button.ghost{border-color:transparent;background:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+.muted{color:var(--mute)}a{color:var(--accent);font-weight:600}nav a{font-weight:600}.small{font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+.hd{max-width:1240px;margin:auto;padding:12px 16px 0;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.hd h1{font-size:20px;font-weight:800;flex:1}
+.sync{font-size:13px;opacity:.85;display:flex;align-items:center;gap:6px}
+.sync i{width:8px;height:8px;border-radius:50%;background:#f3b26b;display:inline-block}
+.sync.on i{background:#7fd6a8}
+.hd button{background:rgba(255,255,255,.12);color:#fff;border-color:transparent;min-height:38px;padding:6px 14px}
+nav{max-width:1240px;margin:auto;display:flex;gap:4px;overflow-x:auto;padding:8px 12px 0;scrollbar-width:none}
+nav a{flex:none;color:#cdd3ee;text-decoration:none;padding:10px 13px;border-radius:12px 12px 0 0;font-weight:600;font-size:15px}
+nav a.on{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:20px 16px 60px}
+.view{display:none}.view.on{display:block}
+.bar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 14px}.bar h2{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.grid{display:grid;gap:14px}
+.chip{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:999px;background:var(--p4);white-space:nowrap}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.list>div{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.list>div:first-child{border-top:0}
+.grow{flex:1 1 200px}
+.prog{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.prog b{display:block;height:100%;background:var(--accent);border-radius:9px}
+table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}th{font-size:13px;color:var(--mute);font-weight:600}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--navy);margin:0;padding:0}
+label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-height:36px;cursor:pointer}
+.ico{min-height:36px;padding:4px 10px;font-size:14px;font-weight:600}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style>
+<header>
+  <div class="hd">
+    <h1>RANZCR dashboard</h1>
+    <span class="sync" id="sync"><i></i><span>Saved in this browser</span></span>
+    <button id="bkBtn" type="button">Backup data</button>
+  </div>
+  <nav id="nav">
+    <a href="#home">Home</a><a href="#milestones">Important dates</a><a href="#rotations">Rotations</a><a href="#handbook">Handbook</a><a href="#log">Clinical log</a><a href="#casebook">Casebook</a><a href="#assessments">Assessments</a><a href="#conditions">Key Conditions</a><a href="#analytics">Analytics</a><a href="#anatomy">Anatomy</a><a href="#leave">Leave Tracker</a>
+  </nav>
+</header>
+
+<main>
+
+<style>
+.hero{background:var(--navy);color:#fff;border-radius:22px;padding:26px 24px;display:grid;gap:18px}
+.hero q{font-size:clamp(24px,4vw,40px);font-weight:800;line-height:1.08;quotes:"“" "”";max-width:22ch;display:block}
+.hero .row button{background:#fff;color:#1f2a52;border-color:transparent}
+.cds{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:12px}
+.cd{border-radius:18px;padding:16px;color:light-dark(#1d2440,#f3f4fb)}
+.cd b{display:block;font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
+.cd span{display:block;font-weight:600;margin-top:6px}.cd small{opacity:.75}
+.glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}
+.glance .card b{font-size:32px;font-weight:800;display:block;line-height:1.1}
+</style>
+<section class="view" id="v-home">
+  <div class="hero">
+    <div class="row" style="justify-content:space-between;align-items:center">
+      <h2 style="font-size:24px">Countdowns</h2>
+      <button type="button" data-manage="countdowns">Manage countdowns</button>
+    </div>
+    <div class="cds" id="cdList"></div>
+  </div>
+  <div class="glance" id="glance"></div>
+</section>
+
+<style>
+.tl{position:relative;padding-left:22px}
+.tl:before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.tl .yr{font-weight:800;font-size:24px;margin:18px 0 6px -22px}
+.ms{position:relative;padding:10px 0}
+.ms:before{content:"";position:absolute;left:-20px;top:16px;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid var(--bg)}
+.ms.done:before{background:var(--ok)}.ms.est:before{background:var(--card);border:2px dashed var(--mute)}
+.ms.past{opacity:.6}
+</style>
+<section class="view" id="v-milestones">
+  <div class="bar"><h2>Important dates</h2><button type="button" data-manage="milestones">Manage dates</button></div>
+  <div class="card"><div class="tl" id="msList"></div></div>
+</section>
+
+<style>
+.two{display:grid;gap:16px}
+@media(min-width:960px){.two{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.rot{border-left:5px solid var(--p5);padding:8px 12px;margin:8px 0;border-radius:6px;background:var(--bg)}
+.rot.formal{border-color:var(--accent)}
+.req{padding:10px 0;border-top:1px solid var(--line)}.req:first-child{border-top:0}
+.req .ticks{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filters select{width:auto}
+</style>
+<section class="view" id="v-rotations">
+  <div class="two">
+    <div class="card">
+      <div class="bar"><h2>Year 1 calendar</h2><button type="button" data-manage="rotations">Manage</button></div>
+      <div id="rotList"></div>
+    </div>
+    <div class="card" id="timeCard" style="align-self:start"></div>
+  </div>
+</section>
+
+
+<style>
+.ph{margin-top:16px}
+.ph>summary{list-style:none;cursor:pointer;display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:18px;min-height:44px}
+.ph>summary::-webkit-details-marker{display:none}
+.ph>summary h2{flex:1}
+.ph>summary:after{content:"Show";font-size:14px;font-weight:600;color:var(--accent)}
+.ph[open]>summary:after{content:"Hide"}
+.ph[open]>summary{border-radius:18px 18px 0 0}
+.phb{background:var(--card);border:1px solid var(--line);border-top:0;border-radius:0 0 18px 18px;padding:2px 16px 14px}
+.phb h3{margin:18px 0 2px;font-size:14px;color:var(--mute);font-weight:700}
+.hi{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
+.phb h3+.hi{border-top:0}
+.hi>input{margin-top:2px}
+.hi .grow b{display:block}
+.hi .d{font-size:14px;color:var(--mute);display:block}
+.hi.ok .grow>b{text-decoration:line-through;opacity:.55}
+.hi .pg{flex:0 1 190px;font-size:14px;font-variant-numeric:tabular-nums}
+.chip.rec{background:var(--p3)}.chip.due{background:var(--p1)}.chip.ok{background:var(--p2)}
+.six{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
+.six>div{border-radius:14px;padding:12px;background:var(--bg)}
+.cnt{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums;margin-top:6px}
+.cnt b{font-size:24px;flex:1}
+.cnt button{min-height:40px;width:40px;padding:0;font-size:18px}
+</style>
+<section class="view" id="v-handbook">
+  <div class="bar"><h2>Handbook</h2><span class="small muted" id="hbPhase"></span><button type="button" id="hbSet">Settings</button></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+    <div class="card"><h3>Coming up</h3><div id="hbNext" class="list"></div></div>
+    <div class="card"><h3 id="hbSixT">This six months</h3><p class="small muted" style="margin:2px 0 10px">Due every six months, in every phase.</p><div id="hbSix" class="six"></div></div>
+  </div>
+  <div id="hbPhases"></div>
+  <div class="card" style="margin-top:16px">
+      <div class="bar"><h2>My own goals and extras</h2><button type="button" data-add="reqs">Add</button></div>
+      <div class="filters">
+        <select id="rqCat" aria-label="Type"><option value="">All types</option><option>Handbook</option><option>Recommended</option><option>Personal goal</option><option>Verify with DoT</option></select>
+        <select id="rqSt" aria-label="Status"><option value="">Any status</option><option value="open">Not done</option><option value="done">Done</option><option value="ep">Needs ePortfolio</option></select>
+      </div>
+      <div id="rqList"></div>
+    </div>
+
+  <p class="note">A simplified version of the RANZCR Clinical Radiology Training Program Handbook v2.4 (January 2025), plus the College's 2027 exam dates. Counts come from your Clinical log (primary reporting for case numbers, "Performing" for ultrasound, fluoroscopy and procedures). The ePortfolio and your DoT have the final word. <a href="https://www.ranzcr.com/trainees/clinical-radiology-training-program/learning-outcomes-and-handbook">Open the full handbook</a></p>
+</section>
+
+<style>
+.qlog{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));align-items:end}
+.qlog label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
+.tot{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.tot div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px}.tot b{font-size:22px;display:block}
+.day h3{margin:16px 0 4px;font-size:15px;color:var(--mute)}
+.note{font-size:13px;color:var(--mute);margin-top:8px}
+</style>
+<section class="view" id="v-log">
+  <div class="bar"><h2>Clinical log</h2><button type="button" id="csvLog">Export CSV</button></div>
+  <form class="card qlog" id="qlog">
+    <label>Date<input type="date" name="date" required></label>
+    <label>Specialty<input name="specialty" list="dlSpec" required></label>
+    <label>Modality<input name="modality" list="dlMod" required></label>
+    <label>Activity<select name="activity"><option>Primary reporting</option><option>Reviewing</option><option>Performing</option><option>Observing</option><option>Meeting / MDM</option></select></label>
+    <label>Count<input type="number" name="count" min="1" value="1" required></label>
+    <label style="grid-column:1/-1">Learning point (optional)<input name="point"></label>
+    <div class="row" style="grid-column:1/-1"><button class="pri" type="submit">Add to log</button><span class="small muted" id="qlogMsg">Date and specialty stay filled so you can add several in a row.</span></div>
+  </form>
+  <p class="note">No patient names, initials, NHI, accession numbers or identifiable details here.</p>
+  <div class="tot" id="logTot"></div>
+  <div class="filters"><select id="logMonth" aria-label="Month"></select></div>
+  <div class="card" id="logList"></div>
+</section>
+
+<style>
+.cases{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+.case{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:6px;align-content:start}
+</style>
+<section class="view" id="v-casebook">
+  <div class="bar"><h2>Casebook</h2><button type="button" data-add="cases" class="pri">Add case</button></div>
+  <div class="filters"><input id="caseQ" placeholder="Search cases" style="max-width:320px"><select id="caseMod" aria-label="Modality"><option value="">All modalities</option></select></div>
+  <div class="cases" id="caseList"></div>
+</section>
+
+<section class="view" id="v-assessments">
+  <div class="bar"><h2>Assessments</h2><button type="button" data-add="assess" class="pri">Add</button></div>
+  <div id="asDue"></div>
+  <div class="filters"><select id="asType" aria-label="Type"><option value="">All types</option></select></div>
+  <div class="card" id="asList"></div>
+</section>
+
+<style>
+.conf{display:inline-flex;gap:3px}.conf button{min-height:32px;width:32px;padding:0;border-radius:8px;font-size:13px}
+.conf button.on{background:var(--navy);color:#fff}
+.regs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));margin-bottom:14px}
+</style>
+<section class="view" id="v-conditions">
+  <div class="bar"><h2>Key Conditions</h2><span class="muted small" id="kcTarget"></span><button type="button" data-add="kc">Add</button></div>
+  <div class="regs" id="kcRegs"></div>
+  <div class="filters"><select id="kcReg" aria-label="Region"><option value="">All regions</option></select><select id="kcStage" aria-label="Stage"><option value="">All stages</option></select><input id="kcQ" placeholder="Search" style="max-width:240px"></div>
+  <div class="card" id="kcList"></div>
+  <p class="note">Confidence is your self-rating. Formal results and on-call clearance are tracked separately.</p>
+</section>
+
+<style>
+.an{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))}
+.hb{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 3.5em;gap:8px;align-items:center;font-size:14px;margin:6px 0}
+.hb .t{height:14px;border-radius:7px;background:var(--line)}.hb .t b{display:block;height:100%;border-radius:7px;background:var(--navy)}
+.hb .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.mtx td.n{min-width:3em}.mtx td.z{color:var(--line)}
+.big{font-size:52px;font-weight:800;line-height:1}
+.trend{display:flex;align-items:flex-end;gap:4px;height:140px;padding-top:10px}
+.trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--mute);height:100%}
+.trend b{display:block;width:100%;background:var(--accent);border-radius:5px 5px 0 0;min-height:2px}
+</style>
+<section class="view" id="v-analytics">
+  <div class="bar"><h2>Analytics</h2><select id="anPer" aria-label="Period" style="width:auto"></select><button type="button" id="csvAn">Export CSV</button></div>
+  <div id="anBody"></div>
+</section>
+
+<style>
+.secs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-bottom:14px}
+.stg{width:auto;padding:5px 8px;font-size:14px}
+</style>
+<section class="view" id="v-anatomy">
+  <div class="bar"><h2>Anatomy</h2><span class="muted small" id="anaSum"></span><button type="button" id="bulkBtn">Add units</button></div>
+  <p class="note" style="margin-top:-6px">Your spreadsheet and Anki stay the main record. This is the quick view.</p>
+  <div class="secs" id="anaSecs"></div>
+  <div class="filters"><select id="anaSec" aria-label="Section"><option value="">All sections</option></select><select id="anaCat" aria-label="Category"><option value="">Category 1–3</option><option value="12">Category 1–2</option><option>1</option><option>2</option><option>3</option></select><select id="anaStg" aria-label="Stage"><option value="">Any stage</option></select><label class="tick"><input type="checkbox" id="anaWeak"> Weak only</label></div>
+  <div class="card" id="anaList"></div>
+  <div class="bar" style="margin-top:22px"><h2>Error log</h2><button type="button" data-add="errors">Add</button></div>
+  <div class="card" id="errList"></div>
+</section>
+
+<style>
+.bal{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:16px}
+.bal .card b{font-size:40px;font-weight:800;line-height:1;display:block}
+</style>
+<section class="view" id="v-leave">
+  <div class="bar"><h2>Leave Tracker</h2><button type="button" id="balBtn">Set balances</button><button type="button" data-add="leave" class="pri">Add leave taken</button></div>
+  <div class="bal" id="balCards"></div>
+  <div class="card" id="lvList"></div>
+</section>
+
+</main>
+
+<style>
+.ov{position:fixed;inset:0;background:rgba(10,14,30,.5);display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:20;overflow-y:auto}
+.ov.on{display:flex}
+.mod{background:var(--card);border-radius:20px;padding:20px;width:min(560px,100%);display:grid;gap:12px}
+.mod form{display:grid;gap:10px}
+.mod label{font-size:13px;font-weight:600;color:var(--mute);display:grid;gap:4px}
+.mod label.tick{color:var(--ink);font-size:15px;display:inline-flex}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--navy);color:#fff;padding:10px 18px;border-radius:999px;z-index:30;display:none;font-size:15px}
+.banner{background:var(--p3);border-radius:14px;padding:12px 16px;margin-bottom:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+</style>
+<div class="ov" id="ov"><div class="mod" id="mod" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<datalist id="dlSpec"></datalist><datalist id="dlMod"></datalist>
+
+<script>
+{
+const KINDS=['hb','countdowns','milestones','rotations','reqs','log','cases','assess','kc','units','errors','leave','settings'];
+const S={};KINDS.forEach(k=>S[k]=[]);
+const LS='rd_data_v1',LSC='rd_cache_v1',LSM='rd_migrated_v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{if(!s)return null;const m=String(s).match(/^(\d{4})-(\d{2})-(\d{2})/);return m?new Date(+m[1],m[2]-1,+m[3]):null};
+const days=s=>{const d=pd(s);if(!d)return null;const t=pd(today());return Math.round((d-t)/864e5)};
+const fmt=s=>{const d=pd(s);return d?d.toLocaleDateString('en-NZ',{day:'numeric',month:'short',year:'numeric'}):''};
+const fmtS=s=>{const d=pd(s);return d?d.toLocaleDateString('en-NZ',{day:'numeric',month:'short'}):''};
+const T=x=>x.title||x.name||x.label||x.condition||x.pathology||x.unit||'Untitled';
+const num=v=>{const n=Number(v);return isFinite(n)?n:0};
+const PASTEL=['p1','p2','p3','p4','p5','p6'];
+const SPEC=['Neuro','Head and neck','Chest','Cardiac','Abdominal','GU','O&G','Breast','MSK','Paediatrics','Vascular / IR','Acute / ED','General'];
+const MOD=['X-ray','CT','MRI','Ultrasound','Fluoroscopy','Nuclear medicine','PET','Mammography','IR procedure','BMD'];
+const STAGES=['Not started','First pass','Practised','Secure'];
+const ACTS=['Primary reporting','Reviewing','Performing','Observing','Meeting / MDM'];
+const set=()=>S.settings.find(x=>x.id==='main')||{id:'main',trainingStart:'2027-02-01',phase:'1'};
+
+/* ---------- field schemas for the edit form ---------- */
+const F={
+countdowns:[['title','Name'],['date','Date','date'],['colour','Colour','select',['Auto','Pink','Mint','Butter','Lavender','Sky','Peach']]],
+milestones:[['title','What'],['date','Date','date'],['type','Type','select',['Exam','Application','Results','Deadline','Training','Personal']],['estimate','Estimated date (may change)','check'],['done','Done','check'],['note','Note','area']],
+rotations:[['title','Name'],['kind','Kind','select',['Learning block','Formal attachment']],['start','Start','date'],['end','End','date'],['fte','FTE','number'],['note','Focus / notes','area']],
+reqs:[['title','Requirement'],['cat','Type','select',['Handbook','Recommended','Personal goal','Verify with DoT']],['area','Area','text',null,['Reporting','Ultrasound','Fluoroscopy','Procedures','Meetings','Research','Reviews and feedback','Early requirements','Key Conditions','Training time']],['target','Target (number, optional)','number'],['progress','Progress so far','number'],['due','Due','date'],['source','Source','text'],['evidence','Evidence','check'],['ep','In ePortfolio','check'],['signoff','Signed off','check'],['done','Complete','check'],['note','Note','area']],
+log:[['date','Date','date'],['specialty','Specialty','text',null,SPEC],['modality','Modality','text',null,MOD],['activity','Activity','select',ACTS],['count','Count','number'],['point','Learning point','area']],
+cases:[['title','Pathology / finding'],['cats','Categories (comma separated)'],['modality','Modality','text',null,MOD],['scanDate','Scan date','date'],['ref','Find-again note (no NHI, names or accession numbers)'],['point','Learning point','area']],
+assess:[['title','Title'],['type','Type','select',['Reporting WBA','Procedure assessment','Meeting assessment','CAT / research','Supervisor feedback','Multisource feedback','DoT review','Training-site assessment','Other']],['date','Date','date'],['assessor','Assessor (role)'],['outcome','Outcome'],['ep','Submitted to ePortfolio','check'],['note','Note','area']],
+kc:[['title','Condition'],['region','Region'],['stage','Learning stage'],['conf','Confidence 0–5','number'],['formal','Formal result'],['oncall','On-call cleared','check'],['note','Case / practice notes','area']],
+units:[['title','Unit'],['section','Section'],['cat','Category','select',['1','2','3']],['stage','Stage','select',STAGES],['weak','Weak area','check'],['note','Note','area']],
+errors:[['date','Date','date'],['unit','Unit / topic'],['error','What I got wrong','area'],['fix','Correct fact / fix','area']],
+leave:[['type','Type','select',['Annual','MEL','Sick','Other']],['start','Start','date'],['end','End','date'],['days','Days','number'],['note','Note']],
+settings:[['trainingStart','Training commencement','date'],['phase','Current phase','select',['1','2','3']],['kcTarget','Key Conditions target','date'],['fte','Current FTE','number'],['annual','Annual leave balance (days)','number'],['mel','MEL balance (days)','number'],['sick','Sick leave balance (days)','number']]
+};
+const NAMES={countdowns:'countdown',milestones:'date',rotations:'rotation',reqs:'requirement',log:'log entry',cases:'case',assess:'assessment',kc:'condition',units:'unit',errors:'error',leave:'leave',settings:'settings',hb:'handbook item'};
+
+/* ---------- storage ---------- */
+let db=null,live={},localData=null;
+function readLS(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function writeLS(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function load(o){if(!o)return;KINDS.forEach(k=>{if(Array.isArray(o[k]))S[k]=o[k]})}
+function persist(){writeLS(db?LSC:LS,S)}
+const path=k=>'dash/v1/'+k;
+function put(kind,item,quiet){
+  if(!item.id)item.id=uid();item.updated=Date.now();
+  const a=S[kind],i=a.findIndex(x=>x.id===item.id);i<0?a.push(item):a[i]=item;
+  persist();if(!quiet)render();
+  if(db)return db.doc(path(kind)+'/'+item.id).set(JSON.parse(JSON.stringify(item))).catch(e=>toast('Not synced: '+(e.message||e)));
+  return Promise.resolve();
+}
+function del(kind,id){
+  S[kind]=S[kind].filter(x=>x.id!==id);persist();render();
+  if(db)db.doc(path(kind)+'/'+id).delete().catch(e=>toast('Not synced: '+(e.message||e)));
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',3200)}
+
+localData=readLS(LS);
+load(readLS(LSC)||localData);
+
+async function connect(){
+  const d=await claude.use('db');
+  if(!d){return}
+  db=d;
+  const sy=$('#sync');sy.classList.add('on');sy.lastElementChild.textContent='Connecting…';
+  const timer=setTimeout(()=>{sy.lastElementChild.textContent='Sync slow — showing saved copy'},10000);
+  KINDS.forEach(k=>{
+    db.collection(path(k)).onSnapshot(snap=>{
+      clearTimeout(timer);
+      const items=snap.docs.map(x=>Object.assign({},x.data(),{id:x.id}));
+      const cached=snap.metadata&&snap.metadata.fromCache;
+      if(!cached)live[k]=true;
+      if(items.length||live[k])S[k]=items;
+      sy.lastElementChild.textContent='Synced across devices';
+      persist();render();checkMigrate();
+    },e=>{clearTimeout(timer);sy.classList.remove('on');sy.lastElementChild.textContent='Sync unavailable — saved in this browser'});
+  });
+}
+function checkMigrate(){
+  if(!localData||readLS(LSM))return;
+  const ks=KINDS.filter(k=>live[k]&&Array.isArray(localData[k])&&localData[k].length&&!S[k].length);
+  const b=$('#mig');
+  if(!ks.length){if(b)b.remove();return}
+  if(b)return;
+  const el=document.createElement('div');el.className='banner';el.id='mig';
+  el.innerHTML='<span class="grow">This browser has data saved before sync was on. Copy it into your synced dashboard?</span><button class="pri" type="button" id="migGo">Copy it in</button><button type="button" id="migNo" class="ghost">Not now</button>';
+  $('main').prepend(el);
+  $('#migGo').onclick=async()=>{for(const k of ks)for(const it of localData[k])await put(k,it,true);writeLS(LSM,1);el.remove();render();toast('Copied in')};
+  $('#migNo').onclick=()=>el.remove();
+}
+
+/* ---------- modal + forms ---------- */
+const ov=$('#ov'),mod=$('#mod');
+function close(){ov.classList.remove('on');mod.innerHTML=''}
+ov.addEventListener('click',e=>{if(e.target===ov)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
+function fieldHtml([k,label,type,opts,list],v){
+  if(type==='check')return `<label class="tick"><input type="checkbox" name="${k}" ${v?'checked':''}> ${esc(label)}</label>`;
+  if(type==='select')return `<label>${esc(label)}<select name="${k}">${opts.map(o=>`<option ${String(v)===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  if(type==='area')return `<label>${esc(label)}<textarea name="${k}" rows="2">${esc(v)}</textarea></label>`;
+  const dl=list?` list="dl-${k}"`:'';
+  return `<label>${esc(label)}<input name="${k}" type="${type||'text'}" ${type==='number'?'step="any"':''} value="${esc(Array.isArray(v)?v.join(', '):v)}"${dl}>${list?`<datalist id="dl-${k}">${list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}</label>`;
+}
+function edit(kind,item,after){
+  const it=item?Object.assign({},item):{};
+  if(!item){if(kind==='log'||kind==='errors')it.date=today();if(kind==='log')it.count=1}
+  mod.innerHTML=`<h2>${item?'Edit':'Add'} ${NAMES[kind]}</h2><form>${F[kind].map(f=>fieldHtml(f,it[f[0]])).join('')}
+  <div class="row"><button class="pri" type="submit">Save</button><button type="button" class="ghost" data-x>Cancel</button>${item&&kind!=='settings'?'<button type="button" class="ghost" data-del style="margin-left:auto;color:var(--accent)">Delete</button>':''}</div></form>`;
+  ov.classList.add('on');
+  const fm=mod.querySelector('form');fm.querySelector('input,select,textarea')?.focus();
+  mod.querySelector('[data-x]').onclick=()=>after?after():close();
+  const db_=mod.querySelector('[data-del]');
+  if(db_)db_.onclick=()=>{if(db_.dataset.sure){del(kind,item.id);after?after():close()}else{db_.dataset.sure=1;db_.textContent='Tap again to delete'}};
+  fm.onsubmit=e=>{e.preventDefault();
+    for(const [k,,type] of F[kind]){const el=fm.elements[k];
+      if(type==='check')it[k]=el.checked;else if(type==='number')it[k]=el.value===''?'':Number(el.value);
+      else if(k==='cats')it[k]=el.value.split(',').map(s=>s.trim()).filter(Boolean);else it[k]=el.value.trim()}
+    if(kind==='leave'&&(it.days===''||it.days==null)&&it.start)it.days=workdays(it.start,it.end||it.start);
+    if(kind==='settings')it.id='main';
+    put(kind,it);after?after():close();toast('Saved')};
+}
+function manage(kind,title){
+  const sorted=[...S[kind]].sort((a,b)=>String(a.date||a.start||'').localeCompare(String(b.date||b.start||'')));
+  mod.innerHTML=`<div class="bar" style="margin:0"><h2>${esc(title)}</h2><button type="button" class="pri" data-add>Add</button><button type="button" class="ghost" data-x>Done</button></div>
+  <div class="list">${sorted.map(x=>`<div><span class="grow"><b>${esc(T(x))}</b><br><span class="small muted">${esc(fmt(x.date||x.start))}${x.end?' – '+esc(fmt(x.end)):''}${x.estimate?' · estimate':''}</span></span><button type="button" class="ico" data-e="${esc(x.id)}">Edit</button></div>`).join('')||'<p class="empty">Nothing yet.</p>'}</div>`;
+  ov.classList.add('on');
+  const back=()=>manage(kind,title);
+  mod.querySelector('[data-x]').onclick=close;
+  mod.querySelector('[data-add]').onclick=()=>edit(kind,null,back);
+  mod.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>edit(kind,S[kind].find(x=>x.id===b.dataset.e),back));
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest('[data-manage]');if(m){const k=m.dataset.manage;manage(k,{countdowns:'Countdowns',milestones:'Important dates',rotations:'Year 1 calendar'}[k]);return}
+  const a=e.target.closest('[data-add]');if(a&&!a.closest('.mod')){edit(a.dataset.add);return}
+  const ed=e.target.closest('[data-edit]');if(ed){const [k,id]=ed.dataset.edit.split('|');edit(k,S[k].find(x=>x.id===id));return}
+  const tg=e.target.closest('[data-tog]');if(tg){const [k,id,f]=tg.dataset.tog.split('|');const it=S[k].find(x=>x.id===id);if(it){put(k,Object.assign({},it,{[f]:tg.checked}))}return}
+});
+function workdays(a,b){let d=pd(a),e=pd(b),n=0;if(!d||!e)return 0;while(d<=e){const w=d.getDay();if(w&&w<6)n++;d.setDate(d.getDate()+1)}return n}
+
+/* ---------- views ---------- */
+function vHome(){
+  const cds=S.countdowns.filter(c=>days(c.date)!=null&&days(c.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
+  const cmap={Pink:'p1',Mint:'p2',Butter:'p3',Lavender:'p4',Sky:'p5',Peach:'p6'};
+  $('#cdList').innerHTML=cds.map((c,i)=>{const d=days(c.date);const p=cmap[c.colour]||PASTEL[i%6];
+    return `<div class="cd" style="background:var(--${p})"><b>${d}</b><small>${d===1?'day':'days'}${d>13?' · '+Math.floor(d/7)+' wk':''}</small><span>${esc(T(c))}</span><small>${esc(fmt(c.date))}</small></div>`}).join('')||'<p class="small" style="opacity:.8;grid-column:1/-1">No upcoming countdowns. Use Manage countdowns to add one.</p>';
+  const wk=new Date();wk.setDate(wk.getDate()-6);const w0=ymd(wk);
+  const logged=S.log.filter(x=>(x.date||'')>=w0).reduce((s,x)=>s+num(x.count),0);
+  const ep=S.assess.filter(x=>!x.ep).length+S.reqs.filter(x=>x.done&&!x.ep).length+HB.filter(it=>!it.rec&&!it.six&&hbDone(it)&&!prog(it.id).ep).length;
+  const next=S.milestones.filter(m=>!m.done&&days(m.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  const ts=set().trainingStart,td=days(ts);
+  $('#glance').innerHTML=`
+   <div class="card"><span class="muted small">Logged in the last 7 days</span><b>${logged}</b><a href="#log" class="small">Quick log →</a></div>
+   <div class="card"><span class="muted small">Waiting for ePortfolio</span><b>${ep}</b><a href="#handbook" class="small">Handbook →</a></div>
+   <div class="card"><span class="muted small">Next important date</span><b style="font-size:22px">${next?esc(T(next)):'—'}</b><span class="small muted">${next?esc(fmt(next.date)):''}</span></div>
+   ${ts?`<div class="card"><span class="muted small">${td>0?'Training starts in':'Training day'}</span><b>${td>0?td+' days':(1-td)}</b><span class="small muted">${esc(fmt(ts))}</span></div>`:''}`;
+}
+function vMilestones(){
+  const ms=[...S.milestones].sort((a,b)=>String(a.date).localeCompare(String(b.date)));let y='',h='';
+  for(const m of ms){const yr=String(m.date||'').slice(0,4)||'Undated';if(yr!==y){y=yr;h+=`<div class="yr">${esc(yr)}</div>`}
+    const d=days(m.date);
+    h+=`<div class="ms ${m.done?'done':''} ${m.estimate?'est':''} ${d!=null&&d<0&&!m.done?'past':''}"><div class="row"><b class="grow">${esc(T(m))}</b>${m.type?`<span class="chip" style="background:var(--${{Exam:'p1',Application:'p5',Results:'p2',Deadline:'p6',Training:'p4',Personal:'p3'}[m.type]||'p4'})">${esc(m.type)}</span>`:''}${m.estimate?'<span class="chip" style="background:var(--p3)">Estimate</span>':''}</div><span class="small muted">${esc(fmt(m.date))}${d!=null&&d>=0&&!m.done?' · in '+d+' days':''}</span>${m.note?`<div class="small">${esc(m.note)}</div>`:''}</div>`}
+  $('#msList').innerHTML=h||'<p class="empty">No dates yet.</p>';
+}
+function vRotations(){
+  const r=[...S.rotations].sort((a,b)=>String(a.start).localeCompare(String(b.start)));const t=today();
+  $('#rotList').innerHTML=r.map(x=>{const now=x.start<=t&&(!x.end||x.end>=t);const wk=x.start&&x.end?Math.round((pd(x.end)-pd(x.start))/6048e5+1/7):'';
+    return `<div class="rot ${x.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(x.id)}" style="cursor:pointer"><div class="row"><b class="grow">${esc(T(x))}</b>${now?'<span class="chip" style="background:var(--p2)">Now</span>':''}<span class="chip">${esc(x.kind||'Learning block')}</span></div><span class="small muted">${esc(fmtS(x.start))}${x.end?' – '+esc(fmt(x.end)):''}${wk?' · '+wk+' wk':''}${x.fte&&x.fte!=1?' · '+esc(x.fte)+' FTE':''}</span>${x.note?`<div class="small">${esc(x.note)}</div>`:''}</div>`}).join('')||'<p class="empty">No rotations yet.</p>';
+  const s=set(),lv=S.leave.reduce((a,x)=>a+num(x.days),0);
+  const st=pd(s.trainingStart);let el='';
+  if(st&&st<=new Date()){const wks=(new Date()-st)/6048e5;el=`${Math.max(0,Math.floor(wks*num(s.fte||1)*5-lv))} working days of training time (approx.)`}
+  $('#timeCard').innerHTML=`<div class="bar" style="margin-bottom:8px"><h3 style="flex:1">Training time</h3><button type="button" class="ico" id="tSet">Edit</button></div>
+   <div class="small">Commencement: <b>${esc(fmt(s.trainingStart))||'not set'}</b> · FTE <b>${esc(s.fte||1)}</b></div>
+   <div class="small">Time away logged: <b>${lv} days</b> <a href="#leave">Leave →</a></div>${el?`<div class="small">${el}</div>`:''}
+   <div class="note">Fixed exam dates don't move with FTE; progression dates can.</div>`;
+  $('#tSet').onclick=()=>edit('settings',set());
+}
+function vReqs(){
+  const c=$('#rqCat').value,stv=$('#rqSt').value;
+  const q=S.reqs.filter(x=>(!c||x.cat===c)&&(!stv||(stv==='done'?x.done:stv==='open'?!x.done:x.done&&!x.ep)));
+  const groups={};q.forEach(x=>(groups[x.area||'Other']=groups[x.area||'Other']||[]).push(x));
+  const cc={Handbook:'p5',Recommended:'p2','Personal goal':'p1','Verify with DoT':'p3'};
+  $('#rqList').innerHTML=Object.keys(groups).sort().map(g=>`<h3 style="margin:14px 0 4px">${esc(g)}</h3>`+groups[g].sort((a,b)=>String(a.due||'9').localeCompare(String(b.due||'9'))).map(x=>{
+    const pct=x.target?Math.min(100,num(x.progress)/num(x.target)*100):null;
+    return `<div class="req"><div class="row"><label class="tick"><input type="checkbox" data-tog="reqs|${esc(x.id)}|done" ${x.done?'checked':''} aria-label="Complete"></label><b class="grow" style="${x.done?'text-decoration:line-through;opacity:.6':''}">${esc(T(x))}</b><span class="chip" style="background:var(--${cc[x.cat]||'p4'})">${esc(x.cat||'')}</span><button type="button" class="ico ghost" data-edit="reqs|${esc(x.id)}">Edit</button></div>
+    ${pct!=null?`<div class="row small"><div class="prog grow"><b style="width:${pct}%"></b></div>${esc(x.progress||0)} / ${esc(x.target)}</div>`:''}
+    <div class="ticks small">${x.due?`<span class="muted">Due ${esc(fmt(x.due))}</span>`:''}<label class="tick"><input type="checkbox" data-tog="reqs|${esc(x.id)}|evidence" ${x.evidence?'checked':''}> Evidence</label><label class="tick"><input type="checkbox" data-tog="reqs|${esc(x.id)}|ep" ${x.ep?'checked':''}> ePortfolio</label><label class="tick"><input type="checkbox" data-tog="reqs|${esc(x.id)}|signoff" ${x.signoff?'checked':''}> Signed off</label></div>${x.note?`<div class="small muted">${esc(x.note)}</div>`:''}</div>`}).join('')).join('')||'<p class="empty">No requirements match.</p>';
+}
+function period(s){const d=pd(s);if(!d)return '';const m=d.getMonth()+1,y=d.getFullYear();return m>=2&&m<=7?`Feb–Jul ${y}`:`Aug ${m>=8?y:y-1} – Jan ${m>=8?y+1:y}`}
+function vLog(){
+  const sel=$('#logMonth'),cur=sel.value;
+  const months=[...new Set(S.log.map(x=>String(x.date||'').slice(0,7)).filter(Boolean))].sort().reverse();
+  sel.innerHTML='<option value="">All months</option>'+months.map(m=>`<option value="${m}">${esc(pd(m+'-01').toLocaleDateString('en-NZ',{month:'long',year:'numeric'}))}</option>`).join('');sel.value=months.includes(cur)?cur:'';
+  const rows=S.log.filter(x=>!sel.value||String(x.date).startsWith(sel.value));
+  const tot={};rows.forEach(x=>tot[x.activity||'Other']=(tot[x.activity||'Other']||0)+num(x.count));
+  $('#logTot').innerHTML=ACTS.concat(Object.keys(tot).filter(k=>!ACTS.includes(k))).filter(a=>tot[a]).map(a=>`<div><span class="small muted">${esc(a)}</span><b>${tot[a]}</b></div>`).join('')||'';
+  const by={};rows.forEach(x=>(by[x.date||'']=by[x.date||'']||[]).push(x));
+  const ds=Object.keys(by).sort().reverse().slice(0,sel.value?999:60);
+  $('#logList').innerHTML=ds.map(d=>`<div class="day"><h3>${esc(pd(d)?pd(d).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'No date')}</h3><div class="list">${by[d].map(x=>`<div><b style="min-width:2.5em">${esc(x.count)}</b><span class="grow">${esc(x.activity)} · ${esc(x.specialty)} · ${esc(x.modality)}${x.point?`<br><span class="small muted">${esc(x.point)}</span>`:''}</span><button type="button" class="ico ghost" data-edit="log|${esc(x.id)}">Edit</button></div>`).join('')}</div></div>`).join('')||'<p class="empty">Nothing logged yet. Add your first entry above.</p>';
+  dl();
+}
+function dl(){
+  const sp=[...new Set(SPEC.concat(S.log.map(x=>x.specialty).filter(Boolean)))],mo=[...new Set(MOD.concat(S.log.map(x=>x.modality).filter(Boolean)))];
+  $('#dlSpec').innerHTML=sp.map(o=>`<option value="${esc(o)}">`).join('');$('#dlMod').innerHTML=mo.map(o=>`<option value="${esc(o)}">`).join('');
+}
+function vCases(){
+  const q=$('#caseQ').value.toLowerCase(),m=$('#caseMod').value,ms=$('#caseMod');
+  const mods=[...new Set(S.cases.map(x=>x.modality).filter(Boolean))].sort();const cur=ms.value;
+  ms.innerHTML='<option value="">All modalities</option>'+mods.map(o=>`<option>${esc(o)}</option>`).join('');ms.value=mods.includes(cur)?cur:'';
+  const r=S.cases.filter(x=>(!m||x.modality===m)&&(!q||JSON.stringify(x).toLowerCase().includes(q))).sort((a,b)=>String(b.scanDate||'').localeCompare(String(a.scanDate||'')));
+  $('#caseList').innerHTML=r.map((x,i)=>{const cats=Array.isArray(x.cats)?x.cats:String(x.cats||x.category||'').split(',').filter(Boolean);
+    return `<div class="case"><div class="row"><b class="grow">${esc(T(x))}</b><button type="button" class="ico ghost" data-edit="cases|${esc(x.id)}">Edit</button></div><div class="row">${x.modality?`<span class="chip" style="background:var(--p5)">${esc(x.modality)}</span>`:''}${cats.map(c=>`<span class="chip" style="background:var(--${PASTEL[(c.length)%6]})">${esc(c.trim())}</span>`).join('')}</div>${x.point?`<div class="small">${esc(x.point)}</div>`:''}<div class="small muted">${esc(fmt(x.scanDate))}${x.ref?' · '+esc(x.ref):''}</div></div>`}).join('')||'<p class="empty">No cases yet.</p>';
+}
+function vAssess(){
+  const ts=$('#asType'),cur=ts.value,types=[...new Set(S.assess.map(x=>x.type).filter(Boolean))].sort();
+  ts.innerHTML='<option value="">All types</option>'+types.map(o=>`<option>${esc(o)}</option>`).join('');ts.value=types.includes(cur)?cur:'';
+  const due=S.assess.filter(x=>!x.ep);
+  $('#asDue').innerHTML=due.length?`<div class="banner"><b>${due.length} to submit to ePortfolio</b><span class="small grow">${due.slice(0,4).map(x=>esc(T(x))).join(' · ')}${due.length>4?' …':''}</span></div>`:'';
+  const r=S.assess.filter(x=>!ts.value||x.type===ts.value).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('#asList').innerHTML=r.length?`<table class="stack"><thead><tr><th>Date</th><th>Assessment</th><th>Type</th><th>Outcome</th><th>ePortfolio</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(fmtS(x.date))}</td><td><b>${esc(T(x))}</b>${x.assessor?`<br><span class="small muted">${esc(x.assessor)}</span>`:''}</td><td>${esc(x.type)}</td><td>${esc(x.outcome)}</td><td><input type="checkbox" data-tog="assess|${esc(x.id)}|ep" ${x.ep?'checked':''} aria-label="Submitted"></td><td><button type="button" class="ico ghost" data-edit="assess|${esc(x.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No assessments yet.</p>';
+}
+function vKC(){
+  const s=set(),d=days(s.kcTarget);
+  $('#kcTarget').textContent=s.kcTarget?`Target ${fmt(s.kcTarget)}${d>=0?' · '+d+' days':''}`:'';
+  const regs=[...new Set(S.kc.map(x=>x.region||'Other'))].sort(),stages=[...new Set(S.kc.map(x=>x.stage).filter(Boolean))].sort();
+  const rs=$('#kcReg'),ss=$('#kcStage'),rc=rs.value,sc=ss.value;
+  rs.innerHTML='<option value="">All regions</option>'+regs.map(o=>`<option>${esc(o)}</option>`).join('');rs.value=regs.includes(rc)?rc:'';
+  ss.innerHTML='<option value="">All stages</option>'+stages.map(o=>`<option>${esc(o)}</option>`).join('');ss.value=stages.includes(sc)?sc:'';
+  $('#kcRegs').innerHTML=regs.map(g=>{const a=S.kc.filter(x=>(x.region||'Other')===g),ok=a.filter(x=>num(x.conf)>=4).length;return `<div class="card"><div class="row small"><b class="grow">${esc(g)}</b>${ok}/${a.length}</div><div class="prog" style="margin-top:6px"><b style="width:${a.length?ok/a.length*100:0}%;background:var(--ok)"></b></div></div>`}).join('');
+  const q=$('#kcQ').value.toLowerCase();
+  const r=S.kc.filter(x=>(!rs.value||(x.region||'Other')===rs.value)&&(!ss.value||x.stage===ss.value)&&(!q||T(x).toLowerCase().includes(q)));
+  $('#kcList').innerHTML=r.length?`<div class="list">${r.sort((a,b)=>T(a).localeCompare(T(b))).map(x=>`<div><span class="grow"><b>${esc(T(x))}</b><br><span class="small muted">${esc(x.region||'')}${x.stage?' · '+esc(x.stage):''}${x.formal?' · Formal: '+esc(x.formal):''}</span></span><span class="conf" role="group" aria-label="Confidence">${[1,2,3,4,5].map(n=>`<button type="button" class="${num(x.conf)>=n?'on':''}" data-conf="${esc(x.id)}|${n}">${n}</button>`).join('')}</span><label class="tick small"><input type="checkbox" data-tog="kc|${esc(x.id)}|oncall" ${x.oncall?'checked':''}> On-call</label><button type="button" class="ico ghost" data-edit="kc|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<p class="empty">No conditions yet. Import your backup or add them one by one.</p>';
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-conf]');if(!b)return;const [id,n]=b.dataset.conf.split('|');const it=S.kc.find(x=>x.id===id);if(it)put('kc',Object.assign({},it,{conf:num(it.conf)==n?n-1:Number(n)}))});
+function hbars(obj,max){const ks=Object.keys(obj).sort((a,b)=>obj[b]-obj[a]);const m=max||Math.max(1,...ks.map(k=>obj[k]));return ks.map(k=>`<div class="hb"><span>${esc(k)}</span><div class="t"><b style="width:${obj[k]/m*100}%"></b></div><span class="v">${obj[k]}</span></div>`).join('')||'<p class="empty">No data yet.</p>'}
+let anRows=[];
+function vAnalytics(){
+  const ps=$('#anPer'),cur=ps.value,pers=[...new Set(S.log.map(x=>period(x.date)).filter(Boolean))];
+  pers.sort((a,b)=>{const y=s=>Number(s.match(/\d{4}/)[0])*2+(s.startsWith('Aug')?1:0);return y(b)-y(a)});
+  ps.innerHTML='<option value="">All time</option>'+pers.map(p=>`<option>${esc(p)}</option>`).join('');ps.value=pers.includes(cur)?cur:'';
+  const r=S.log.filter(x=>!ps.value||period(x.date)===ps.value);anRows=r;
+  const sum=(f,flt)=>{const o={};r.filter(flt||(()=>1)).forEach(x=>{const k=x[f]||'Other';o[k]=(o[k]||0)+num(x.count)});return o};
+  const total=r.reduce((s,x)=>s+num(x.count),0),rep=r.filter(x=>x.activity==='Primary reporting').reduce((s,x)=>s+num(x.count),0);
+  const specs=[...new Set(r.map(x=>x.specialty||'Other'))].sort(),mods=[...new Set(r.map(x=>x.modality||'Other'))].sort();
+  const cell=(s,m)=>r.filter(x=>(x.specialty||'Other')===s&&(x.modality||'Other')===m).reduce((a,x)=>a+num(x.count),0);
+  const mo={};r.forEach(x=>{const k=String(x.date||'').slice(0,7);if(k)mo[k]=(mo[k]||0)+num(x.count)});const mk=Object.keys(mo).sort().slice(-12),mm=Math.max(1,...mk.map(k=>mo[k]));
+  const per={};S.log.filter(x=>x.activity==='Primary reporting').forEach(x=>{const p=period(x.date);if(p)per[p]=(per[p]||0)+num(x.count)});
+  $('#anBody').innerHTML=`<div class="an">
+   <div class="card"><span class="muted small">Primary reports${ps.value?' this period':''}</span><div class="big">${rep}</div><span class="small muted">${total} total activities logged · each entry counts once, under one modality</span></div>
+   <div class="card"><h3>By activity</h3>${hbars(sum('activity'))}</div>
+   <div class="card"><h3>Primary reporting by modality</h3>${hbars(sum('modality',x=>x.activity==='Primary reporting'))}</div>
+   <div class="card"><h3>By specialty</h3>${hbars(sum('specialty'))}</div>
+   <div class="card"><h3>Primary reports per six-month period</h3>${hbars(per)}</div>
+   <div class="card"><h3>Monthly trend</h3>${mk.length?`<div class="trend">${mk.map(k=>`<div><span>${mo[k]}</span><b style="height:${mo[k]/mm*100}%"></b>${esc(pd(k+'-01').toLocaleDateString('en-NZ',{month:'short'}))}</div>`).join('')}</div>`:'<p class="empty">No data yet.</p>'}</div>
+  </div>
+  <div class="card" style="margin-top:14px"><h3>Specialty by modality</h3>${specs.length?`<div class="scroll"><table class="mtx"><thead><tr><th>Specialty</th>${mods.map(m=>`<th class="n">${esc(m)}</th>`).join('')}<th class="n">Total</th></tr></thead><tbody>${specs.map(s=>{let t=0;return `<tr><td>${esc(s)}</td>${mods.map(m=>{const v=cell(s,m);t+=v;return `<td class="n ${v?'':'z'}">${v||'·'}</td>`}).join('')}<td class="n"><b>${t}</b></td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">No data yet.</p>'}</div>`;
+}
+function vAnatomy(){
+  const u=S.units,sec=$('#anaSec'),sc=sec.value,secs=[...new Set(u.map(x=>x.section||'Other'))].sort();
+  sec.innerHTML='<option value="">All sections</option>'+secs.map(o=>`<option>${esc(o)}</option>`).join('');sec.value=secs.includes(sc)?sc:'';
+  const sg=$('#anaStg');if(!sg.options.length>1||sg.options.length<2)sg.innerHTML='<option value="">Any stage</option>'+STAGES.map(o=>`<option>${o}</option>`).join('');
+  const st=x=>STAGES.includes(x.stage)?x.stage:'Not started';
+  const cnt=s=>u.filter(x=>st(x)===s).length;
+  $('#anaSum').textContent=u.length?`${cnt('Secure')} secure · ${cnt('Practised')} practised · ${cnt('First pass')} first pass · ${u.length} units`:'';
+  $('#anaSecs').innerHTML=secs.map(g=>{const a=u.filter(x=>(x.section||'Other')===g),w={'First pass':1,'Practised':2,'Secure':3},p=a.reduce((s,x)=>s+(w[st(x)]||0),0)/(a.length*3)*100;return `<div class="card"><div class="row small"><b class="grow">${esc(g)}</b>${a.length} units</div><div class="prog" style="margin-top:6px"><b style="width:${p}%"></b></div><span class="small muted">${a.filter(x=>x.weak).length} weak</span></div>`}).join('');
+  const c=$('#anaCat').value,s=sg.value,wk=$('#anaWeak').checked;
+  const r=u.filter(x=>(!sec.value||(x.section||'Other')===sec.value)&&(!c||(c==='12'?['1','2'].includes(String(x.cat)):String(x.cat)===c))&&(!s||st(x)===s)&&(!wk||x.weak));
+  $('#anaList').innerHTML=r.length?`<div class="list">${r.map(x=>`<div><span class="grow"><b>${esc(T(x))}</b><br><span class="small muted">${esc(x.section||'')}${x.cat?' · Cat '+esc(x.cat):''}</span></span><select class="stg" data-stg="${esc(x.id)}" aria-label="Stage">${STAGES.map(o=>`<option ${st(x)===o?'selected':''}>${o}</option>`).join('')}</select><label class="tick small"><input type="checkbox" data-tog="units|${esc(x.id)}|weak" ${x.weak?'checked':''}> Weak</label><button type="button" class="ico ghost" data-edit="units|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<p class="empty">No units yet. Import your backup, or use Add units to paste your list.</p>';
+  const er=[...S.errors].sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  $('#errList').innerHTML=er.length?`<div class="list">${er.map(x=>`<div><span class="grow"><b>${esc(x.unit||'')}</b> <span class="small muted">${esc(fmtS(x.date))}</span><br><span class="small">${esc(x.error||'')}</span>${x.fix?`<br><span class="small" style="color:var(--ok)">${esc(x.fix)}</span>`:''}</span><button type="button" class="ico ghost" data-edit="errors|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<p class="empty">No errors logged.</p>';
+}
+document.addEventListener('change',e=>{const s=e.target.closest('[data-stg]');if(!s)return;const it=S.units.find(x=>x.id===s.dataset.stg);if(it)put('units',Object.assign({},it,{stage:s.value}))});
+function vLeave(){
+  const s=set(),tk=t=>S.leave.filter(x=>x.type===t).reduce((a,x)=>a+num(x.days),0);
+  $('#balCards').innerHTML=[['Annual','annual','p5'],['MEL','mel','p2'],['Sick','sick','p6']].map(([n,k,p])=>{const b=s[k],t=tk(n);return `<div class="card" style="background:var(--${p});border-color:transparent"><span class="small">${n} leave remaining</span><b>${b===''||b==null?'—':num(b)-t}</b><span class="small">${t} taken${b===''||b==null?' · set balance':' of '+esc(b)}</span></div>`}).join('');
+  const r=[...S.leave].sort((a,b)=>String(b.start).localeCompare(String(a.start)));
+  $('#lvList').innerHTML=r.length?`<table class="stack"><thead><tr><th>Type</th><th>Dates</th><th class="n">Days</th><th>Note</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.type)}</td><td>${esc(fmtS(x.start))}${x.end&&x.end!==x.start?' – '+esc(fmt(x.end)):' '+esc(String(x.start||'').slice(0,4))}</td><td class="n">${esc(x.days)}</td><td>${esc(x.note)}</td><td><button type="button" class="ico ghost" data-edit="leave|${esc(x.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No leave taken yet.</p>';
+}
+$('#balBtn').onclick=()=>edit('settings',set());
+
+
+/* ---------- handbook ---------- */
+const PAED=/paed|child|neonat/i,OG=/o&g|obst|gyn/i,BR=/breast/i,USR=/ultra|^us$/i,FL=/fluoro/i,PRC=/ir proc|procedur|interven/i;
+const isA=(x,r)=>r.test(x.activity||''),isM=(x,r)=>r.test(x.modality||''),isS=(x,r)=>r.test(x.specialty||'');
+const REP=x=>isA(x,/primary/i),PERF=x=>isA(x,/perform/i);
+const AUTO={
+ xr:x=>REP(x)&&isM(x,/x-?ray|plain|radiograph|^xr$/i),ct:x=>REP(x)&&isM(x,/^ct|computed/i),mr:x=>REP(x)&&isM(x,/mri|^mr$/i),
+ nm:x=>REP(x)&&isM(x,/nuclear|^nm$/i),bmd:x=>REP(x)&&isM(x,/bmd|bone mineral|dexa|dxa/i),mammo:x=>REP(x)&&isM(x,/mammo/i),
+ brus:x=>REP(x)&&isM(x,USR)&&isS(x,BR),
+ usg:x=>PERF(x)&&isM(x,USR)&&!isS(x,PAED)&&!isS(x,OG)&&!isS(x,BR),usp:x=>PERF(x)&&isM(x,USR)&&isS(x,PAED),uso:x=>PERF(x)&&isM(x,USR)&&isS(x,OG),
+ uspo:x=>PERF(x)&&isM(x,USR)&&(isS(x,PAED)||isS(x,OG)),
+ fl:x=>PERF(x)&&isM(x,FL)&&!isS(x,PAED),flp:x=>PERF(x)&&isM(x,FL)&&isS(x,PAED),flall:x=>PERF(x)&&isM(x,FL),
+ pr:x=>PERF(x)&&isM(x,PRC),mdm:x=>isA(x,/meeting|mdm/i)
+};
+const G1='Within your first 6 months',GA='Attachments',GW='Work-based assessments',GE='Case numbers',GR='Research',GM='Once per phase',GX='Exams',GS='How Phase 3 is structured',GP='Moving on';
+const HB=[
+{id:'s-rpt',ph:0,six:1,t:'Reporting assessments',d:'Assessed reporting sessions.',tg:10},
+{id:'s-csf',ph:0,six:1,t:'Clinical Supervisor feedback',d:'At least 6 responses.',tg:6},
+{id:'s-dot',ph:0,six:1,t:'DoT review',d:'With your Director of Training.',tg:1},
+{id:'s-tats',ph:0,six:1,t:'TATS',d:'Trainee Assessment of Training Sites.',tg:1},
+
+{id:'p1-rad',ph:1,g:G1,t:'Radiographer attachment',d:'1 week FTE, or 10 rostered sessions with radiographers.',due:6},
+{id:'p1-rep',ph:1,g:G1,t:'Report writing module',d:'The RANZCR online module.',due:6},
+{id:'p1-mri',ph:1,g:G1,t:'MRI safety education',d:'Your DoT confirms it at your first review.',due:6},
+{id:'p1-inc',ph:1,g:G1,t:'Incident reporting education',d:'Your DoT confirms it at your first review.',due:6},
+{id:'p1-kc',ph:1,g:G1,t:'Key Conditions Assessment: first attempt',d:'Between months 4 and 6, not before month 4. You need to pass it before joining the after-hours and on-call roster.',due:6,from:4},
+{id:'p1-kc3',ph:1,g:G1,t:'Key Conditions at Level 3',d:'Reach Level 3 within 12 months, or remediation starts.',due:12},
+{id:'p1-att',ph:1,g:GA,t:'Make a start on attachments',d:'Nuclear medicine, breast, O&G, paediatrics and procedural. They become required in Phase 2.'},
+{id:'p1-us',ph:1,g:GW,t:'Performed general ultrasound',d:'1 in 5 assessed, the rest logged. Aim for Level 4 by the end of Phase 1.',tg:50,auto:'usg'},
+{id:'p1-fl',ph:1,g:GW,t:'Fluoroscopy',d:'Work toward competence. 1 in 5 assessed, the rest logged.',auto:'flall'},
+{id:'p1-pr',ph:1,g:GW,t:'Procedures',d:'Work toward competence. 1 in 5 assessed, the rest logged.',auto:'pr'},
+{id:'p1-mdm',ph:1,g:GW,t:'Clinical meetings / MDMs',d:'Attend and log them. Attending is enough in Phase 1.',tg:10,auto:'mdm'},
+{id:'p1-xr',ph:1,g:GE,rec:1,t:'General X-ray',d:'Recommended 1,000–2,000 by the end of Phase 1.',tg:1000,auto:'xr'},
+{id:'p1-ct',ph:1,g:GE,rec:1,t:'CT',d:'Recommended by the end of Phase 1.',tg:2000,auto:'ct'},
+{id:'p1-mr',ph:1,g:GE,rec:1,t:'MRI',d:'Recommended by the end of Phase 1.',tg:100,auto:'mr'},
+{id:'p1-cat',ph:1,g:GR,t:'Critically Appraised Topics (CATs)',d:'2 in Phase 1.',tg:2},
+{id:'p1-prop',ph:1,g:GR,t:'Research project proposal approved',d:'By the end of Phase 1.'},
+{id:'p1-msf',ph:1,g:GM,t:'Multi-Source Feedback (MSF)',d:'One in Phase 1.'},
+{id:'p1-ana',ph:1,g:GX,t:'Anatomy exam',d:'One 3-hour paper. Applications 4 Jan – 1 Feb 2027.',date:'2027-04-08'},
+{id:'p1-ait',ph:1,g:GX,t:'Physics (AIT) exam',d:'Applied Imaging Technology, one 3-hour paper. Applications 28 Jun – 26 Jul 2027.',date:'2027-10-08'},
+{id:'p1-port',ph:1,g:GP,t:'Portfolio review to move to Phase 2',d:'Request it once everything above is done and you have at least 12 months FTE. Phase 1 lasts 12–24 months.',due:12},
+
+{id:'p2-nm',ph:2,g:GA,t:'Nuclear medicine attachment',d:'Required.'},
+{id:'p2-br',ph:2,g:GA,t:'Breast attachment',d:'Required.'},
+{id:'p2-og',ph:2,g:GA,t:'O&G attachment',d:'Required.'},
+{id:'p2-pa',ph:2,g:GA,t:'Paediatrics attachment',d:'Required.'},
+{id:'p2-ir',ph:2,g:GA,t:'Procedural radiology attachment',d:'Required.'},
+{id:'p2-cult',ph:2,g:GA,t:'Cultural competence and cultural safety course',d:'Online course on Aboriginal, Torres Strait Islander and Māori cultural safety.'},
+{id:'p2-us',ph:2,g:GW,t:'Paediatric and O&G ultrasound',d:'Work toward competence. 1 in 5 assessed, the rest logged.',auto:'uspo'},
+{id:'p2-fl',ph:2,g:GW,t:'Fluoroscopy',d:'Work toward competence. 1 in 5 assessed, the rest logged.',auto:'flall'},
+{id:'p2-pr',ph:2,g:GW,t:'Procedures',d:'Progress across all four categories. 1 in 5 assessed, the rest logged.',auto:'pr'},
+{id:'p2-mdm',ph:2,g:GW,t:'Meetings you prepare and present',d:'Each one assessed. Attending isn’t enough.',tg:30},
+{id:'p2-mdmp',ph:2,g:GW,t:'…of those, with a pathologist present',d:'Part of the 30.',tg:15},
+{id:'p2-xr',ph:2,g:GE,rec:1,t:'General X-ray',d:'Recommended by the end of Phase 2.',tg:8000,auto:'xr'},
+{id:'p2-ct',ph:2,g:GE,rec:1,t:'CT',d:'Recommended by the end of Phase 2.',tg:4000,auto:'ct'},
+{id:'p2-mr',ph:2,g:GE,rec:1,t:'MRI',d:'Recommended by the end of Phase 2.',tg:400,auto:'mr'},
+{id:'p2-cat',ph:2,g:GR,t:'Critically Appraised Topics (CATs)',d:'2 in Phase 2.',tg:2},
+{id:'p2-rm',ph:2,g:GR,t:'Research Methods course',d:'Online: Research Methods for Medical Imaging Professionals.'},
+{id:'p2-proj',ph:2,g:GR,t:'Research project under way',d:'Progress on the project and the oral presentation.'},
+{id:'p2-msf',ph:2,g:GM,t:'Multi-Source Feedback (MSF)',d:'One in Phase 2.'},
+{id:'p2-path',ph:2,g:GX,t:'Pathology exam',d:'Written, 3 hours.'},
+{id:'p2-crw',ph:2,g:GX,t:'Clinical Radiology written exam',d:'MCQ (2 hours) and case reporting (3 hours). Needs at least 24 months FTE first.'},
+{id:'p2-osc',ph:2,g:GX,t:'OSCER',d:'Only after you pass both written exams.'},
+{id:'p2-port',ph:2,g:GP,t:'Portfolio review to move to Phase 3',d:'Once Phase 2 is done and you have at least 48 months FTE across Phases 1 and 2.'},
+
+{id:'p3-sub',ph:3,g:GS,t:'Subspecialty rotations',d:'At least 6 months FTE (half of Phase 3), no more than 6 months in one broad area. Keep up general reporting and on-call.'},
+{id:'p3-us-p',ph:3,g:GW,t:'Paediatric ultrasound',d:'1 in 5 assessed, the rest logged. Level 3.',tg:50,auto:'usp'},
+{id:'p3-us-o',ph:3,g:GW,t:'O&G ultrasound',d:'1 in 5 assessed, the rest logged. Level 3.',tg:50,auto:'uso'},
+{id:'p3-fl',ph:3,g:GW,t:'General fluoroscopy',d:'1 in 5 assessed, the rest logged. Level 4.',tg:25,auto:'fl'},
+{id:'p3-flp',ph:3,g:GW,t:'Paediatric fluoroscopy',d:'10 more, on top of the general 25. Level 3.',tg:10,auto:'flp'},
+{id:'p3-pr',ph:3,g:GW,t:'Procedures: core skills',d:'Across four categories. 1 in 5 assessed, the rest logged. Level 4.',tg:100,auto:'pr'},
+{id:'p3-mdm',ph:3,g:GW,t:'Meetings you run independently',d:'Prepare and present every part yourself. Each one assessed. Level 4.',tg:10},
+{id:'p3-xr',ph:3,g:GE,t:'General X-ray',d:'Required by the end of training.',tg:10000,auto:'xr'},
+{id:'p3-ct',ph:3,g:GE,t:'CT',d:'Required. Includes the CT colonography and CTCA below.',tg:5000,auto:'ct'},
+{id:'p3-ctc',ph:3,g:GE,t:'CT colonography',d:'Part of the 5,000 CT. Count it here by hand.',tg:20},
+{id:'p3-ctca',ph:3,g:GE,t:'CT coronary angiography',d:'Part of the 5,000 CT. Count it here by hand.',tg:50},
+{id:'p3-mr',ph:3,g:GE,t:'MRI',d:'Required.',tg:750,auto:'mr'},
+{id:'p3-nm',ph:3,g:GE,t:'Nuclear medicine',d:'Required. Check with your DoT how they want these counted.',tg:200,auto:'nm'},
+{id:'p3-bmd',ph:3,g:GE,t:'Bone mineral density',d:'Required. Check with your DoT how they want these counted.',tg:50,auto:'bmd'},
+{id:'p3-mam',ph:3,g:GE,t:'Mammograms',d:'Required.',tg:600,auto:'mammo'},
+{id:'p3-brus',ph:3,g:GE,t:'Breast ultrasound',d:'Required.',tg:100,auto:'brus'},
+{id:'p3-cat',ph:3,g:GR,t:'Critically Appraised Topics (CATs)',d:'2 in Phase 3.',tg:2},
+{id:'p3-proj',ph:3,g:GR,t:'Research project finished',d:'Manuscript submitted, and the College told it’s accepted for publication or peer review.'},
+{id:'p3-oral',ph:3,g:GR,t:'Oral presentation',d:'At a local branch or network meeting, if not done in Phase 2.'},
+{id:'p3-msf',ph:3,g:GM,t:'Multi-Source Feedback (MSF)',d:'One in Phase 3.'},
+{id:'p3-port',ph:3,g:GP,t:'Portfolio review for completion',d:'After at least 12 months in Phase 3 (60 months FTE overall). Then Fellowship.'}
+];
+const PHN={1:['Phase 1','Building foundations · 12–24 months'],2:['Phase 2','Developing breadth · 24–48 months'],3:['Phase 3','Consolidation · at least 12 months']};
+const prog=id=>S.hb.find(x=>x.id===id)||{id};
+const hbAuto=it=>it.auto?S.log.filter(AUTO[it.auto]).reduce((s,x)=>s+num(x.count),0):0;
+const hbCount=it=>hbAuto(it)+num(prog(it.id).adj);
+const hbDone=it=>!!prog(it.id).done||(!!it.tg&&!it.six&&hbCount(it)>=it.tg);
+function addM(s,m){const d=pd(s);if(!d)return null;d.setMonth(d.getMonth()+m);return ymd(d)}
+const hbDue=it=>it.date||(it.due!=null?addM(set().trainingStart,it.due):null);
+function curPer(){const ts=set().trainingStart;return ts&&today()<ts?period(ts):period(today())}
+const hbOpen={};
+function hbRow(it){
+  const ok=hbDone(it),p=prog(it.id),c=hbCount(it),due=hbDue(it),dd=days(due);
+  let chips='';
+  if(it.rec)chips+='<span class="chip rec">Recommended</span> ';
+  if(due&&!ok)chips+=`<span class="chip due">${it.from!=null?esc(fmtS(addM(set().trainingStart,it.from)))+' – ':'By '}${esc(fmt(due))}</span> `;
+  if(ok&&p.date)chips+=`<span class="chip ok">Done ${esc(fmtS(p.date))}</span> `;
+  if(ok&&!it.rec&&!p.ep)chips+='<span class="chip">Add to ePortfolio</span>';
+  const pg=it.tg?`<div class="pg"><div class="prog"><b style="width:${Math.min(100,c/it.tg*100)}%"></b></div>${c.toLocaleString('en-NZ')} / ${it.tg.toLocaleString('en-NZ')}</div>`:(it.auto?`<div class="pg">${c.toLocaleString('en-NZ')} logged</div>`:'');
+  return `<div class="hi ${ok?'ok':''}"><input type="checkbox" data-hbt="${it.id}" ${ok?'checked':''} aria-label="Done"><div class="grow"><b>${esc(it.t)}</b><span class="d">${esc(it.d)}</span>${chips?`<div class="row" style="gap:6px;margin-top:4px">${chips}</div>`:''}${p.note?`<span class="d">${esc(p.note)}</span>`:''}</div>${pg}<button type="button" class="ico ghost" data-hbe="${it.id}">Update</button></div>`;
+}
+function vHandbook(){
+  vReqs();
+  const ph=Number(set().phase||1);
+  $('#hbPhase').textContent=PHN[ph][0]+' · '+PHN[ph][1];
+  const nx=HB.filter(it=>it.ph===ph&&!hbDone(it)&&hbDue(it)).sort((a,b)=>hbDue(a).localeCompare(hbDue(b))).slice(0,6);
+  $('#hbNext').innerHTML=nx.map(it=>{const d=days(hbDue(it));return `<div><span class="grow"><b>${esc(it.t)}</b><br><span class="small muted">${esc(fmt(hbDue(it)))}</span></span><span class="chip ${d<0?'due':''}">${d<0?'Overdue':d===0?'Today':d+' days'}</span></div>`}).join('')||'<p class="empty">Nothing dated is outstanding.</p>';
+  const per=curPer();
+  $('#hbSixT').textContent=per?'This six months: '+per:'This six months';
+  $('#hbSix').innerHTML=HB.filter(it=>it.six).map(it=>{const n=num((prog(it.id).periods||{})[per]);return `<div><b>${esc(it.t)}</b><div class="small muted">${esc(it.d)}</div><div class="cnt"><b style="color:${n>=it.tg?'var(--ok)':'inherit'}">${n} / ${it.tg}</b><button type="button" data-six="${it.id}|-1" aria-label="One less">−</button><button type="button" data-six="${it.id}|1" aria-label="One more">+</button></div></div>`}).join('');
+  $('#hbPhases').innerHTML=[1,2,3].map(n=>{
+    const items=HB.filter(it=>it.ph===n),core=items.filter(it=>!it.rec),dn=core.filter(hbDone).length;
+    const open=hbOpen[n]!=null?hbOpen[n]:n===ph;let g='',h='';
+    for(const it of items){if(it.g!==g){g=it.g;h+=`<h3>${esc(g)}</h3>`}h+=hbRow(it)}
+    return `<details class="ph" data-ph="${n}" ${open?'open':''}><summary><h2>${PHN[n][0]}</h2><span class="small muted">${PHN[n][1]}</span><span class="chip ${dn===core.length?'ok':''}">${dn} of ${core.length} done</span></summary><div class="phb">${h}</div></details>`}).join('');
+  document.querySelectorAll('.ph').forEach(d=>d.addEventListener('toggle',()=>{hbOpen[d.dataset.ph]=d.open}));
+}
+function hbEdit(id){
+  const it=HB.find(x=>x.id===id),p=Object.assign({},prog(id)),auto=hbAuto(it);
+  mod.innerHTML=`<h2>${esc(it.t)}</h2><p class="small muted" style="margin:0">${esc(it.d)}</p><form>
+   <label class="tick"><input type="checkbox" name="done" ${p.done?'checked':''}> Done${it.tg?' (ticks itself when you reach the target)':''}</label>
+   <label>Date done<input type="date" name="date" value="${esc(p.date||'')}"></label>
+   ${it.tg||it.auto?`<label>${it.auto?`Add to the ${auto} counted from your log (e.g. ones from before you started logging)`:'How many so far'}<input type="number" name="adj" step="1" value="${esc(p.adj??'')}"></label>`:''}
+   <label class="tick"><input type="checkbox" name="ep" ${p.ep?'checked':''}> In ePortfolio</label>
+   <label>Note<textarea name="note" rows="2">${esc(p.note||'')}</textarea></label>
+   <div class="row"><button class="pri" type="submit">Save</button><button type="button" class="ghost" data-x>Cancel</button></div></form>`;
+  ov.classList.add('on');mod.querySelector('[data-x]').onclick=close;
+  const fm=mod.querySelector('form');
+  fm.onsubmit=e=>{e.preventDefault();const f=fm.elements;p.id=id;p.done=f.done.checked;p.date=f.date.value;if(f.adj)p.adj=f.adj.value===''?'':Number(f.adj.value);p.ep=f.ep.checked;p.note=f.note.value.trim();
+    if(p.done&&!p.date)p.date=today();put('hb',p);close();toast('Saved')};
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-hbt]');
+  if(t){const it=HB.find(x=>x.id===t.dataset.hbt),p=Object.assign({},prog(it.id),{id:it.id});
+    if(it.tg&&!t.checked&&hbCount(it)>=it.tg){t.checked=true;toast('Target already reached from your log');return}
+    p.done=t.checked;if(p.done&&!p.date)p.date=today();put('hb',p);return}
+  const ed=e.target.closest('[data-hbe]');if(ed){hbEdit(ed.dataset.hbe);return}
+  const sx=e.target.closest('[data-six]');if(sx){const [id,dl]=sx.dataset.six.split('|'),per=curPer(),p=Object.assign({},prog(id),{id});
+    p.periods=Object.assign({},p.periods||{});p.periods[per]=Math.max(0,num(p.periods[per])+Number(dl));put('hb',p)}
+});
+$('#hbSet').onclick=()=>edit('settings',set());
+
+/* ---------- quick log ---------- */
+const ql=$('#qlog');ql.elements.date.value=today();
+ql.onsubmit=e=>{e.preventDefault();const f=ql.elements;
+  put('log',{date:f.date.value,specialty:f.specialty.value.trim(),modality:f.modality.value.trim(),activity:f.activity.value,count:Number(f.count.value)||1,point:f.point.value.trim()});
+  f.modality.value='';f.count.value=1;f.point.value='';f.modality.focus();$('#qlogMsg').textContent='Added. Date and specialty kept for the next one.'};
+function csv(rows,cols){return [cols.join(',')].concat(rows.map(r=>cols.map(c=>{const v=Array.isArray(r[c])?r[c].join('; '):(r[c]??'');return /[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v}).join(','))).join('\n')}
+async function give(name,data){
+  const d=await claude.use('downloads').catch(()=>null);
+  if(d){try{await d.save({filename:name,data});toast('Saved '+name);return}catch(e){}}
+  showText(name,data);
+}
+function showText(name,data){mod.innerHTML=`<h2>${esc(name)}</h2><p class="small muted">Copy this and save it somewhere safe.</p><textarea rows="10" readonly>${esc(data)}</textarea><div class="row"><button class="pri" type="button" id="cp">Copy</button><button type="button" class="ghost" data-x>Close</button></div>`;ov.classList.add('on');
+  mod.querySelector('[data-x]').onclick=close;$('#cp').onclick=()=>navigator.clipboard.writeText(data).then(()=>toast('Copied'),()=>{mod.querySelector('textarea').select()})}
+$('#csvLog').onclick=()=>give('clinical-log-'+today()+'.csv',csv([...S.log].sort((a,b)=>String(a.date).localeCompare(String(b.date))),['date','specialty','modality','activity','count','point']));
+$('#csvAn').onclick=()=>{const o={};anRows.forEach(x=>{const k=[period(x.date),x.specialty,x.modality,x.activity].join('|');o[k]=(o[k]||0)+num(x.count)});
+  give('analytics-'+today()+'.csv',csv(Object.keys(o).map(k=>{const [p,s,m,a]=k.split('|');return {period:p,specialty:s,modality:m,activity:a,count:o[k]}}),['period','specialty','modality','activity','count']))};
+
+/* ---------- bulk units ---------- */
+$('#bulkBtn').onclick=()=>{mod.innerHTML=`<h2>Add units</h2><p class="small muted">One per line: <b>Section | Unit | Category</b>. Category is optional. Example: Thorax | Mediastinum | 1</p><textarea rows="10" id="bulkT"></textarea><div class="row"><button class="pri" type="button" id="bulkGo">Add</button><button type="button" class="ghost" data-x>Cancel</button></div><button type="button" class="ghost" id="oneU" style="justify-self:start">Add a single unit instead</button>`;ov.classList.add('on');
+  mod.querySelector('[data-x]').onclick=close;$('#oneU').onclick=()=>edit('units');
+  $('#bulkGo').onclick=async()=>{const ls=$('#bulkT').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a.length>1&&a[1]);
+    for(const [section,title,cat] of ls)await put('units',{section,title,cat:cat||'',stage:'Not started',weak:false},true);close();render();toast(ls.length+' units added')}};
+
+/* ---------- backup: export / import ---------- */
+const BAD=/^(nhi|patient|initials|accession|acc_?no|mrn|dob|date_?of_?birth|address|surname|firstname)/i;
+const MAP=[['countdowns',/countdown/i],['milestones',/milestone|timeline/i],['errors',/error/i],['kc',/key.?cond|keycond|\bkc\b|conditions?/i],['units',/anatom|unit|syllab/i],['log',/clinical|\blog|activit|exposure|entries/i],['cases',/case/i],['rotations',/rotation|calendar|block|attachment/i],['reqs',/requirement|reqs?\b|target/i],['assess',/assess|wba|feedback|review|cat/i],['leave',/leave/i]];
+function deep(v){if(typeof v==='string'&&/^\s*[\[{]/.test(v)){try{return deep(JSON.parse(v))}catch(e){return v}}if(Array.isArray(v))return v.map(deep);if(v&&typeof v==='object'){const o={};for(const k in v)o[k]=deep(v[k]);return o}return v}
+function analyse(raw){
+  const j=deep(raw),out={},skipped=[];let stripped=0;
+  const src=j&&j.app==='ranzcr-dashboard'&&j.data?j.data:j;
+  const add=(k,arr)=>{out[k]=(out[k]||[]).concat(arr)};
+  (function walk(o,p){
+    if(Array.isArray(o)){
+      if(o.length&&o.every(x=>x&&typeof x==='object'&&!Array.isArray(x))){
+        const direct=KINDS.find(k=>p.split('.').pop()===k);
+        const hit=direct?[direct]:MAP.find(([,re])=>re.test(p));
+        if(hit){add(hit[0],o);return}
+        skipped.push(p+' ('+o.length+')');
+      }return}
+    if(o&&typeof o==='object'){
+      if(p.split('.').pop()==='settings'){out.settings=[Object.assign({},o,{id:'main'})];return}
+      for(const k in o)walk(o[k],p?p+'.'+k:k)}
+  })(src,'');
+  for(const k in out)out[k]=out[k].map(x=>{const y={};for(const f in x){if(BAD.test(f)){stripped++;continue}y[f]=x[f]}
+    y.id=String(y.id??y._id??y.uid??uid());if(k==='log'&&y.count==null)y.count=num(y.n||y.number||1)||1;return y});
+  return {out,skipped,stripped};
+}
+$('#bkBtn').onclick=()=>{
+  const counts=KINDS.filter(k=>k!=='settings').map(k=>`${NAMES[k]}s: ${S[k].length}`).join(' · ');
+  mod.innerHTML=`<div class="bar" style="margin:0"><h2>Backup data</h2><button type="button" class="ghost" data-x>Close</button></div>
+  <p class="small muted">${esc(counts)}</p>
+  <div class="row"><button class="pri" type="button" id="exp">Export backup (JSON)</button></div>
+  <h3>Import</h3><p class="small muted">Choose a backup file from the old or new dashboard. It adds to what's here and never deletes anything.</p>
+  <input type="file" id="impF" accept=".json,application/json,text/plain">
+  <details><summary class="small">Or paste the backup text</summary><textarea rows="5" id="impT"></textarea><button type="button" id="impTB" style="margin-top:8px">Check pasted text</button></details>
+  <div id="impOut"></div>`;ov.classList.add('on');
+  mod.querySelector('[data-x]').onclick=close;
+  $('#exp').onclick=()=>give('ranzcr-dashboard-backup-'+today()+'.json',JSON.stringify({app:'ranzcr-dashboard',version:2,exported:new Date().toString(),data:S},null,1));
+  const go=txt=>{let raw;try{raw=JSON.parse(txt)}catch(e){$('#impOut').innerHTML='<p style="color:var(--accent)">That file isn\'t readable JSON.</p>';return}
+    const a=analyse(raw),ks=Object.keys(a.out);
+    $('#impOut').innerHTML=`<div class="card" style="margin-top:10px"><b>Found</b><div class="small">${ks.map(k=>`${esc(NAMES[k])}: ${a.out[k].length}`).join('<br>')||'Nothing recognised.'}</div>${a.stripped?`<p class="small" style="color:var(--warn)">${a.stripped} identifying fields (e.g. NHI) were removed and won't be imported.</p>`:''}${a.skipped.length?`<p class="small muted">Not recognised: ${esc(a.skipped.join(', '))}</p>`:''}${ks.length?'<button class="pri" type="button" id="impGo" style="margin-top:8px">Import</button>':''}</div>`;
+    const b=$('#impGo');if(b)b.onclick=async()=>{b.disabled=true;b.textContent='Importing…';const pre=JSON.stringify(S);writeLS('rd_preimport_'+Date.now(),JSON.parse(pre));
+      for(const k of ks)for(const it of a.out[k])await put(k,it,true);render();close();toast('Imported')}};
+  $('#impF').onchange=e=>{const f=e.target.files[0];if(f)f.text().then(go)};
+  $('#impTB').onclick=()=>go($('#impT').value);
+};
+
+/* ---------- routing ---------- */
+const VIEWS={home:vHome,milestones:vMilestones,rotations:vRotations,handbook:vHandbook,log:vLog,casebook:vCases,assessments:vAssess,conditions:vKC,analytics:vAnalytics,anatomy:vAnatomy,leave:vLeave};
+let curV='home';
+function render(){try{VIEWS[curV]()}catch(e){console.error(e)}}
+function route(){const h=location.hash.slice(1);curV=VIEWS[h]?h:'home';
+  document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+curV));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+curV));
+  render();}
+window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
+['#rqCat','#rqSt','#logMonth','#caseMod','#asType','#kcReg','#kcStage','#anPer','#anaSec','#anaCat','#anaStg','#anaWeak'].forEach(s=>$(s).addEventListener('change',render));
+['#caseQ','#kcQ'].forEach(s=>$(s).addEventListener('input',render));
+route();
+if(window.claude&&claude.use)connect().catch(()=>{});
+}
+</script>
+</body>
+</html>
