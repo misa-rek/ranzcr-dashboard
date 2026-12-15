@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RANZCR dashboard</title>
-<meta name="claude:search" content="A private training dashboard for a clinical radiology registrar. Pastel countdown cards on a navy panel, an important-dates timeline, a rotations calendar, a phase-by-phase training handbook checklist with progress bars and six-monthly counters, a quick clinical exposure log, casebook, assessments, key conditions, analytics charts, an anatomy syllabus tracker and a leave tracker. Works like a personal training logbook or portfolio companion.">
+<meta name="claude:search" content="A private training dashboard for a clinical radiology registrar. Pastel countdown cards on a navy panel, a training-year calendar with rotations and important dates, a phase-by-phase training handbook checklist with progress bars and six-monthly counters, a quick clinical exposure log, casebook, assessments, key conditions, analytics charts, an anatomy syllabus tracker and a leave tracker. Works like a personal training logbook or portfolio companion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -64,7 +64,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
     <button id="bkBtn" type="button">Backup data</button>
   </div>
   <nav id="nav">
-    <a href="#home">Home</a><a href="#milestones">Dates</a><a href="#rotations">Rotations</a><a href="#handbook">Handbook</a><a href="#log">Log</a><a href="#casebook">Cases</a><a href="#assessments">Assessments</a><a href="#conditions">Key Conditions</a><a href="#analytics">Analytics</a><a href="#anatomy">Anatomy</a><a href="#leave">Leave</a>
+    <a href="#home">Home</a><a href="#calendar">Calendar</a><a href="#handbook">Handbook</a><a href="#log">Log</a><a href="#casebook">Cases</a><a href="#conditions">Key Conditions</a><a href="#anatomy">Anatomy</a><a href="#leave">Leave</a>
   </nav>
 </header>
 
@@ -85,7 +85,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
   <div class="hero">
     <div class="row" style="justify-content:space-between;align-items:center">
       <h2 style="font-size:24px">Countdowns</h2>
-      <button type="button" data-manage="countdowns">Manage countdowns</button>
+      <button type="button" data-manage="milestones">Manage dates</button>
     </div>
     <div class="cds" id="cdList"></div>
   </div>
@@ -101,10 +101,6 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .ms.done:before{background:var(--ok)}.ms.est:before{background:var(--card);border:2px dashed var(--mute)}
 .ms.past{opacity:.6}
 </style>
-<section class="view" id="v-milestones">
-  <div class="bar"><h2>Important dates</h2><button type="button" data-manage="milestones">Manage dates</button></div>
-  <div class="card"><div class="tl" id="msList"></div></div>
-</section>
 
 <style>
 .two{display:grid;gap:16px}
@@ -114,14 +110,35 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .req{padding:10px 0;border-top:1px solid var(--line)}.req:first-child{border-top:0}
 .req .ticks{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filters select{width:auto}
+.yv{position:relative;margin-top:8px}
+.yv .mh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:4px}
+.yv .mh span{border-left:1px solid var(--line);padding-left:4px}
+.yv .lane{position:relative;height:34px;margin-top:6px}
+.yv .blk{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--p5);font-size:12px;font-weight:600;padding:2px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:30px;cursor:pointer;color:light-dark(#1d2440,#f3f4fb)}
+.yv .blk.formal{background:var(--p1)}
+.yv .dts{position:relative;height:30px;margin-top:8px}
+.yv .dot{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--accent);border:2px solid var(--card)}
+.yv .dot.Application{background:#3d7cc9}.yv .dot.Results{background:var(--ok)}.yv .dot.Deadline{background:var(--warn)}
+.yv .now{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);z-index:2}
 </style>
-<section class="view" id="v-rotations">
-  <div class="two">
+<section class="view" id="v-calendar">
+  <div class="card">
+    <div class="bar" style="margin-bottom:4px"><h2 style="flex:1">Training year</h2><button type="button" class="ico" id="yPrev" aria-label="Previous year">‹</button><b id="yLbl" class="small"></b><button type="button" class="ico" id="yNext" aria-label="Next year">›</button></div>
+    <div class="yv" id="yView"></div>
+    <p class="note" id="yKey"></p>
+  </div>
+  <div class="two" style="margin-top:16px">
     <div class="card">
-      <div class="bar"><h2>Year 1 calendar</h2><button type="button" data-manage="rotations">Manage</button></div>
-      <div id="rotList"></div>
+      <div class="bar"><h2>Important dates</h2><button type="button" data-manage="milestones">Manage dates</button></div>
+      <div class="tl" id="msList"></div>
     </div>
-    <div class="card" id="timeCard" style="align-self:start"></div>
+    <div class="grid" style="align-content:start">
+      <div class="card">
+        <div class="bar"><h2>Rotations</h2><button type="button" data-manage="rotations">Manage</button></div>
+        <div id="rotList"></div>
+      </div>
+      <div class="card" id="timeCard"></div>
+    </div>
   </div>
 </section>
 
@@ -166,6 +183,11 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
     <li>Part-time trainees still need 10 reporting assessments, 1 supervisor feedback round and 1 DoT review every 6 months.</li>
     <li>Recognition of prior learning doesn’t cover exams, CATs or work-based assessments.</li>
   </ul></div></details>
+  <div class="bar" style="margin-top:22px" id="assessments"><h2 style="flex:1">Assessments and records</h2><button type="button" data-add="assess" class="pri">Add</button></div>
+  <div id="asDue"></div>
+  <div class="card" style="margin-bottom:16px"><h3>Planned</h3><div class="list" id="asPlan"></div></div>
+  <div class="bar" style="margin-bottom:8px"><h3 style="flex:1">Done</h3><select id="asType" aria-label="Type" style="width:auto"><option value="">All types</option></select></div>
+  <div class="card" id="asList"></div>
   <div class="card" style="margin-top:16px">
       <div class="bar"><h2>My own goals and extras</h2><button type="button" data-add="reqs">Add</button></div>
       <div class="filters">
@@ -195,7 +217,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
   <form class="card qlog" id="qlog">
     <label>Date<input type="date" name="date" required></label>
     <label>Specialty<input name="specialty" list="dlSpec" required></label>
-    <label>Modality<input name="modality" list="dlMod" required></label>
+    <label>Modality<select name="modality" required id="qMod"></select></label>
     <label>Activity<select name="activity"><option>Primary reporting</option><option>Reviewing</option><option>Performing</option><option>Observing</option><option>Meeting attended</option><option>Meeting presented</option></select></label>
     <label>Age group<select name="age"><option>Adult</option><option>Paediatric</option></select></label>
     <label class="wide">Count<span class="stepper"><button type="button" data-step="-5">−5</button><button type="button" data-step="-1">−</button><input type="number" name="count" min="1" value="1" required aria-label="Count"><button type="button" data-step="1">+</button><button type="button" data-step="5">+5</button></span></label>
@@ -207,6 +229,9 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
   <div class="tot" id="logTot"></div>
   <div class="filters"><select id="logMonth" aria-label="Month"></select></div>
   <div class="card" id="logList"></div>
+  <div class="bar" style="margin-top:24px" id="analytics"><h2 style="flex:1">Analytics</h2><select id="anPer" aria-label="Period" style="width:auto"></select><button type="button" id="csvAn">Export CSV</button></div>
+  <div id="anBody"></div>
+  <p class="note">Case numbers against the handbook targets are in the Handbook tab, under each phase.</p>
 </section>
 
 <style>
@@ -219,16 +244,6 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
   <div class="cases" id="caseList"></div>
 </section>
 
-<section class="view" id="v-assessments">
-  <div class="bar"><h2>Assessments</h2><button type="button" data-add="assess" class="pri">Add</button></div>
-  <div id="asDue"></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));margin-bottom:16px">
-    <div class="card"><h3>Planned</h3><div class="list" id="asPlan"></div></div>
-    <div class="card"><h3>Six-monthly checks</h3><div id="asSix"></div><a href="#handbook" class="small">Update in Handbook →</a></div>
-  </div>
-  <div class="bar" style="margin-bottom:8px"><h3 style="flex:1">Done</h3><select id="asType" aria-label="Type" style="width:auto"><option value="">All types</option></select></div>
-  <div class="card" id="asList"></div>
-</section>
 
 <style>
 .conf{display:inline-flex;gap:3px}.conf button{min-height:32px;width:32px;padding:0;border-radius:8px;font-size:13px}
@@ -256,11 +271,6 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .trend div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;font-size:11px;color:var(--mute);height:100%}
 .trend b{display:block;width:100%;background:var(--accent);border-radius:5px 5px 0 0;min-height:2px}
 </style>
-<section class="view" id="v-analytics">
-  <div class="bar"><h2>Analytics</h2><select id="anPer" aria-label="Period" style="width:auto"></select><button type="button" id="csvAn">Export CSV</button></div>
-  <div class="card" style="margin-bottom:14px"><div class="bar" style="margin-bottom:6px"><h3 style="flex:1">Case numbers against the handbook</h3><select id="anTg" aria-label="Target" style="width:auto"><option value="1">Phase 1 recommended</option><option value="2">Phase 2 recommended</option><option value="3" selected>End of training (required)</option></select></div><div class="tgs" id="anTgs"></div><p class="note">All time, from your log. CT includes CT colonography and CTCA; nuclear medicine includes PET. Each entry counts once.</p></div>
-  <div id="anBody"></div>
-</section>
 
 <style>
 .secs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-bottom:14px}
@@ -331,17 +341,17 @@ const set=()=>S.settings.find(x=>x.id==='main')||{id:'main',trainingStart:'2027-
 /* ---------- field schemas for the edit form ---------- */
 const F={
 countdowns:[['title','Name'],['date','Date','date'],['colour','Colour','select',['Auto','Pink','Mint','Butter','Lavender','Sky','Peach']]],
-milestones:[['title','What'],['date','Date','date'],['type','Type','select',['Exam','Application','Results','Deadline','Training','Personal']],['estimate','Estimated date (may change)','check'],['done','Done','check'],['note','Note','area']],
+milestones:[['title','What'],['date','Date','date'],['home','Show as a countdown on Home','check'],['colour','Countdown colour','select',['Auto','Pink','Mint','Butter','Lavender','Sky','Peach']],['type','Type','select',['Exam','Application','Results','Deadline','Training','Personal']],['estimate','Estimated date (may change)','check'],['done','Done','check'],['note','Note','area']],
 rotations:[['title','Name'],['kind','Kind','select',['Learning block','Formal attachment']],['start','Start','date'],['end','End','date'],['fte','FTE','number'],['note','Focus / notes','area']],
 reqs:[['title','Requirement'],['cat','Type','select',['Handbook','Recommended','Personal goal','Verify with DoT']],['area','Area','text',null,['Reporting','Ultrasound','Fluoroscopy','Procedures','Meetings','Research','Reviews and feedback','Early requirements','Key Conditions','Training time']],['target','Target (number, optional)','number'],['progress','Progress so far','number'],['due','Due','date'],['source','Source','text'],['evidence','Evidence','check'],['ep','In ePortfolio','check'],['signoff','Signed off','check'],['done','Complete','check'],['note','Note','area']],
-log:[['date','Date','date'],['specialty','Specialty','text',null,SPEC],['modality','Modality','text',null,MOD],['activity','Activity','select',ACTS],['age','Age group','select',['Adult','Paediatric']],['count','Count','number'],['point','Learning point','area']],
-cases:[['title','Pathology / finding'],['region','Region','select',REGIONS],['cats','Tags (comma separated)'],['modality','Modality','text',null,MOD],['scanDate','Scan date','date'],['ref','Find-again note (no NHI, names or accession numbers)'],['point','Learning point','area']],
-assess:[['title','Title'],['type','Type','select',['Reporting assessment','Performed ultrasound','Fluoroscopy','Procedural radiology','Meeting / MDM','CAT','Research','Key Conditions Assessment','Clinical Supervisor feedback','Multi-Source Feedback','DoT review','Course / module','Other']],['status','Status','select',['Planned','Done']],['due','Planned for','date'],['date','Date done','date'],['assessor','Assessor (role)'],['outcome','Outcome / level'],['ep','In ePortfolio','check'],['signoff','Signed off','check'],['note','Note','area']],
+log:[['date','Date','date'],['specialty','Specialty','text',null,SPEC],['modality','Modality','select',MOD],['activity','Activity','select',ACTS],['age','Age group','select',['Adult','Paediatric']],['count','Count','number'],['point','Learning point','area']],
+cases:[['title','Pathology / finding'],['region','Region','select',REGIONS],['cats','Tags (comma separated)'],['modality','Modality','select',MOD],['scanDate','Scan date','date'],['ref','Find-again note (no NHI, names or accession numbers)'],['point','Learning point','area']],
+assess:[['title','Title'],['type','Type','select',['Reporting assessment','Performed ultrasound','Fluoroscopy','Procedural radiology','Meeting / MDM','CAT','Research','Key Conditions Assessment','Clinical Supervisor feedback','Multi-Source Feedback','DoT review','Course / module','Other']],['status','Status','select',['Planned','Done']],['phase','Phase','select',['1','2','3']],['due','Planned for','date'],['date','Date done','date'],['assessor','Assessor (role)'],['outcome','Outcome / level'],['ep','In ePortfolio','check'],['signoff','Signed off','check'],['note','Note','area']],
 kc:[['title','Condition'],['region','Region','select',REGIONS],['stage','Study stage','select',['Not started','First pass','Practised','Secure']],['conf','Confidence 0–5','number'],['formal','Formal result'],['oncall','On-call cleared','check'],['note','Case / practice notes','area']],
 units:[['title','Unit'],['section','Section'],['cat','Category','select',['1','2','3']],['stage','Stage','select',STAGES],['weak','Weak area','check'],['note','Note','area']],
 errors:[['date','Date','date'],['unit','Unit / topic'],['error','What I got wrong','area'],['fix','Correct fact / fix','area']],
 leave:[['type','Type','select',['Annual','MEL','Sick','Other']],['start','Start','date'],['end','End','date'],['days','Days','number'],['note','Note']],
-settings:[['trainingStart','Training commencement','date'],['phase','Current phase','select',['1','2','3']],['kcTarget','Key Conditions target','date'],['fte','Current FTE','number'],['annual','Annual leave balance (days)','number'],['mel','MEL balance (days)','number'],['sick','Sick leave balance (days)','number']]
+settings:[['trainingStart','Training commencement','date'],['phase','Current phase','select',['1','2','3']],['kcTarget','Key Conditions target','date'],['fte','Current FTE','number'],['annual','Annual leave per training year (days)','number'],['mel','MEL per training year (days)','number'],['sick','Sick leave per training year (days)','number']]
 };
 const NAMES={countdowns:'countdown',milestones:'date',rotations:'rotation',reqs:'requirement',log:'log entry',cases:'case',assess:'assessment',kc:'condition',units:'unit',errors:'error',leave:'leave',settings:'settings',hb:'handbook item'};
 
@@ -406,14 +416,14 @@ ov.addEventListener('click',e=>{if(e.target===ov)close()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ov.classList.contains('on'))close()});
 function fieldHtml([k,label,type,opts,list],v){
   if(type==='check')return `<label class="tick"><input type="checkbox" name="${k}" ${v?'checked':''}> ${esc(label)}</label>`;
-  if(type==='select')return `<label>${esc(label)}<select name="${k}">${opts.map(o=>`<option ${String(v)===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`;
+  if(type==='select'){const o2=v&&!opts.includes(String(v))?[String(v),...opts]:opts;return `<label>${esc(label)}<select name="${k}">${o2.map(o=>`<option ${String(v)===o?'selected':''}>${esc(o)}</option>`).join('')}</select></label>`}
   if(type==='area')return `<label>${esc(label)}<textarea name="${k}" rows="2">${esc(v)}</textarea></label>`;
   const dl=list?` list="dl-${k}"`:'';
   return `<label>${esc(label)}<input name="${k}" type="${type||'text'}" ${type==='number'?'step="any"':''} value="${esc(Array.isArray(v)?v.join(', '):v)}"${dl}>${list?`<datalist id="dl-${k}">${list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}</label>`;
 }
 function edit(kind,item,after,only){
   const it=item?Object.assign({},item):{};const FL=only?F[kind].filter(f=>only.includes(f[0])):F[kind];
-  if(!item){if(kind==='log'||kind==='errors')it.date=today();if(kind==='log')it.count=1}
+  if(!item){if(kind==='log'||kind==='errors')it.date=today();if(kind==='log')it.count=1;if(kind==='assess')it.phase=String(set().phase||'1')}
   mod.innerHTML=`<h2>${kind==='settings'?'Settings':(item?'Edit':'Add')+' '+NAMES[kind]}</h2><form>${FL.map(f=>fieldHtml(f,it[f[0]])).join('')}
   <div class="row"><button class="pri" type="submit">Save</button><button type="button" class="ghost" data-x>Cancel</button>${item&&kind!=='settings'?'<button type="button" class="ghost" data-del style="margin-left:auto;color:var(--accent)">Delete</button>':''}</div></form>`;
   ov.classList.add('on');
@@ -449,10 +459,11 @@ function workdays(a,b){let d=pd(a),e=pd(b),n=0;if(!d||!e)return 0;while(d<=e){co
 
 /* ---------- views ---------- */
 function vHome(){
-  const cds=S.countdowns.filter(c=>days(c.date)!=null&&days(c.date)>=0).sort((a,b)=>a.date.localeCompare(b.date));
+  const seen=new Set(),pool=S.milestones.filter(m=>m.home).concat(S.countdowns.filter(c=>!S.milestones.some(m=>m.date===c.date&&m.home)));
+  const cds=pool.filter(c=>days(c.date)!=null&&days(c.date)>=0&&!seen.has(c.date+T(c))&&seen.add(c.date+T(c))).sort((a,b)=>a.date.localeCompare(b.date));
   const cmap={Pink:'p1',Mint:'p2',Butter:'p3',Lavender:'p4',Sky:'p5',Peach:'p6'};
   $('#cdList').innerHTML=cds.map((c,i)=>{const d=days(c.date);const p=cmap[c.colour]||PASTEL[i%6];
-    return `<div class="cd" style="background:var(--${p})"><b>${d}</b><small>${d===1?'day':'days'}${d>13?' · '+Math.floor(d/7)+' wk':''}</small><span>${esc(T(c))}</span><small>${esc(fmt(c.date))}</small></div>`}).join('')||'<p class="small" style="opacity:.8;grid-column:1/-1">No upcoming countdowns. Use Manage countdowns to add one.</p>';
+    return `<div class="cd" style="background:var(--${p})"><b>${d}</b><small>${d===1?'day':'days'}${d>13?' · '+Math.floor(d/7)+' wk':''}</small><span>${esc(T(c))}</span><small>${esc(fmt(c.date))}</small></div>`}).join('')||'<p class="small" style="opacity:.8;grid-column:1/-1">No countdowns yet. In Manage dates, tick “Show as a countdown on Home” on any date.</p>';
   const wk=new Date();wk.setDate(wk.getDate()-6);const w0=ymd(wk);
   const logged=S.log.filter(x=>(x.date||'')>=w0).reduce((s,x)=>s+num(x.count),0);
   const ep=S.assess.filter(x=>x.status!=='Planned'&&!x.ep).length+S.reqs.filter(x=>x.done&&!x.ep).length+HB.filter(it=>!it.rec&&!it.six&&hbDone(it)&&!prog(it.id).ep).length;
@@ -460,15 +471,34 @@ function vHome(){
   const ts=set().trainingStart,td=days(ts);
   $('#glance').innerHTML=`
    <div class="card"><span class="muted small">Logged in the last 7 days</span><b>${logged}</b><a href="#log" class="small">Quick log →</a></div>
-   <div class="card"><span class="muted small">Waiting for ePortfolio</span><b>${ep}</b><a href="#handbook" class="small">Handbook →</a></div>
+   <div class="card"><span class="muted small">Waiting for ePortfolio</span><b>${ep}</b><a href="#assessments" class="small">Assessments →</a></div>
    <div class="card"><span class="muted small">Next important date</span><b style="font-size:22px">${next?esc(T(next)):'—'}</b><span class="small muted">${next?esc(fmt(next.date)):''}</span></div>
    ${ts?`<div class="card"><span class="muted small">${td>0?'Training starts in':'Training day'}</span><b>${td>0?td+' days':(1-td)}</b><span class="small muted">${esc(fmt(ts))}</span></div>`:''}`;
 }
+let yOff=null;
+function vYear(){
+  const st=pd(set().trainingStart)||new Date(2027,1,1);
+  if(yOff==null){const t=new Date();yOff=Math.max(0,Math.floor(((t.getFullYear()-st.getFullYear())*12+t.getMonth()-st.getMonth())/12))}
+  const y0=new Date(st.getFullYear()+yOff,st.getMonth(),st.getDate()),y1=new Date(y0.getFullYear()+1,y0.getMonth(),y0.getDate()),span=y1-y0;
+  const pos=d=>Math.max(0,Math.min(100,(d-y0)/span*100));
+  $('#yLbl').textContent=`Year ${yOff+1} · ${fmtS(ymd(y0))} ${y0.getFullYear()} – ${fmt(ymd(new Date(y1-864e5)))}`;
+  const months=[...Array(12)].map((_,i)=>new Date(y0.getFullYear(),y0.getMonth()+i,1).toLocaleDateString('en-NZ',{month:'short'}));
+  const rots=S.rotations.filter(r=>pd(r.start)&&pd(r.start)<y1&&(pd(r.end)||pd(r.start))>=y0).sort((a,b)=>a.start.localeCompare(b.start));
+  const lanes=[];rots.forEach(r=>{let l=lanes.findIndex(x=>x<r.start);if(l<0){l=lanes.length;lanes.push('')}lanes[l]=r.end||r.start;r._l=l});
+  const dts=S.milestones.filter(m=>pd(m.date)&&pd(m.date)>=y0&&pd(m.date)<y1);
+  const now=new Date();
+  $('#yView').innerHTML=`<div class="mh">${months.map(m=>`<span>${m}</span>`).join('')}</div>`+
+    (now>=y0&&now<y1?`<div class="now" style="left:${pos(now)}%" title="Today"></div>`:'')+
+    lanes.map((_,l)=>`<div class="lane">${rots.filter(r=>r._l===l).map(r=>{const a=pos(pd(r.start)),b=pos(new Date((pd(r.end)||pd(r.start)).getTime()+864e5));return `<div class="blk ${r.kind==='Formal attachment'?'formal':''}" style="left:${a}%;width:${Math.max(1.2,b-a)}%" title="${esc(T(r))} · ${esc(fmtS(r.start))} – ${esc(fmt(r.end))}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}</div>`}).join('')}</div>`).join('')+
+    `<div class="dts">${dts.map(m=>`<span class="dot ${esc(m.type||'')}" style="left:${pos(pd(m.date))}%" title="${esc(T(m))} · ${esc(fmt(m.date))}"></span>`).join('')}</div>`;
+  $('#yKey').textContent=rots.length||dts.length?`${rots.length} rotation${rots.length===1?'':'s'} and ${dts.length} date${dts.length===1?'':'s'} this year. Hover or tap a block for details; dots are dates (pink exam, blue application, orange deadline, green results).`:'Nothing in this training year yet.';
+}
+$('#yPrev').onclick=()=>{yOff=Math.max(0,(yOff||0)-1);render()};$('#yNext').onclick=()=>{yOff=Math.min(9,(yOff||0)+1);render()};
 function vMilestones(){
   const ms=[...S.milestones].sort((a,b)=>String(a.date).localeCompare(String(b.date)));let y='',h='';
   for(const m of ms){const yr=String(m.date||'').slice(0,4)||'Undated';if(yr!==y){y=yr;h+=`<div class="yr">${esc(yr)}</div>`}
     const d=days(m.date);
-    h+=`<div class="ms ${m.done?'done':''} ${m.estimate?'est':''} ${d!=null&&d<0&&!m.done?'past':''}"><div class="row"><b class="grow">${esc(T(m))}</b>${m.type?`<span class="chip" style="background:var(--${{Exam:'p1',Application:'p5',Results:'p2',Deadline:'p6',Training:'p4',Personal:'p3'}[m.type]||'p4'})">${esc(m.type)}</span>`:''}${m.estimate?'<span class="chip" style="background:var(--p3)">Estimate</span>':''}</div><span class="small muted">${esc(fmt(m.date))}${d!=null&&d>=0&&!m.done?' · in '+d+' days':''}</span>${m.note?`<div class="small">${esc(m.note)}</div>`:''}</div>`}
+    h+=`<div class="ms ${m.done?'done':''} ${m.estimate?'est':''} ${d!=null&&d<0&&!m.done?'past':''}"><div class="row"><b class="grow">${esc(T(m))}</b>${m.type?`<span class="chip" style="background:var(--${{Exam:'p1',Application:'p5',Results:'p2',Deadline:'p6',Training:'p4',Personal:'p3'}[m.type]||'p4'})">${esc(m.type)}</span>`:''}${m.estimate?'<span class="chip" style="background:var(--p3)">Estimate</span>':''}${m.home?'<span class="chip" title="Shown on Home" style="background:var(--p2)">Home</span>':''}</div><span class="small muted">${esc(fmt(m.date))}${d!=null&&d>=0&&!m.done?' · in '+d+' days':''}</span>${m.note?`<div class="small">${esc(m.note)}</div>`:''}</div>`}
   $('#msList').innerHTML=h||'<p class="empty">No dates yet.</p>';
 }
 function vRotations(){
@@ -529,9 +559,9 @@ function vAssess(){
   ts.innerHTML='<option value="">All types</option>'+types.map(o=>`<option>${esc(o)}</option>`).join('');ts.value=types.includes(cur)?cur:'';
   const due=done.filter(x=>!x.ep);
   $('#asDue').innerHTML=due.length?`<div class="banner"><b>${due.length} to submit to ePortfolio</b><span class="small grow">${due.slice(0,4).map(x=>esc(T(x))).join(' · ')}${due.length>4?' …':''}</span></div>`:'';
-  $('#asPlan').innerHTML=plan.map(x=>{const d=days(x.due);return `<div><span class="grow"><b>${esc(T(x))}</b><br><span class="small muted">${esc(x.type||'')}${x.due?' · '+esc(fmt(x.due)):''}</span></span>${x.due?`<span class="chip ${d<0?'due':''}">${d<0?'Overdue':d+' days'}</span>`:''}<button type="button" class="ico" data-asdone="${esc(x.id)}">Done</button><button type="button" class="ico ghost" data-edit="assess|${esc(x.id)}">Edit</button></div>`}).join('')||'<p class="empty">Nothing planned.</p>';
+  $('#asPlan').innerHTML=plan.map(x=>{const d=days(x.due);return `<div><span class="grow"><b>${esc(T(x))}</b><br><span class="small muted">${esc(x.type||'')} · Phase ${esc(x.phase||'1')}${x.due?' · '+esc(fmt(x.due)):''}${/estimat/i.test(x.note||'')?' · estimated date':''}</span></span>${x.due?`<span class="chip ${d<0?'due':''}">${d<0?'Overdue':d+' days'}</span>`:''}<button type="button" class="ico" data-asdone="${esc(x.id)}">Done</button><button type="button" class="ico ghost" data-edit="assess|${esc(x.id)}">Edit</button></div>`}).join('')||'<p class="empty">Nothing planned.</p>';
   const per=curPer();
-  $('#asSix').innerHTML=`<p class="small muted" style="margin:0 0 6px">${esc(per)}</p>`+HB.filter(it=>it.six).map(it=>{const n=sixN(it.id,per);return `<div class="hb"><span>${esc(it.t)}</span><div class="t"><b style="width:${Math.min(100,n/it.tg*100)}%;background:${n>=it.tg?'var(--ok)':'var(--navy)'}"></b></div><span class="v">${n}/${it.tg}</span></div>`}).join('');
+  if($('#asSix'))$('#asSix').innerHTML=`<p class="small muted" style="margin:0 0 6px">${esc(per)}</p>`+HB.filter(it=>it.six).map(it=>{const n=sixN(it.id,per);return `<div class="hb"><span>${esc(it.t)}</span><div class="t"><b style="width:${Math.min(100,n/it.tg*100)}%;background:${n>=it.tg?'var(--ok)':'var(--navy)'}"></b></div><span class="v">${n}/${it.tg}</span></div>`}).join('');
   const r=done.filter(x=>!ts.value||x.type===ts.value).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   $('#asList').innerHTML=r.length?`<table class="stack"><thead><tr><th>Date</th><th>Assessment</th><th>Type</th><th>Outcome</th><th>ePortfolio</th><th>Signed off</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(fmtS(x.date))}</td><td><b>${esc(T(x))}</b>${x.assessor?`<br><span class="small muted">${esc(x.assessor)}</span>`:''}</td><td>${esc(x.type)}</td><td>${esc(x.outcome)}</td><td><input type="checkbox" data-tog="assess|${esc(x.id)}|ep" ${x.ep?'checked':''} aria-label="In ePortfolio"></td><td><input type="checkbox" data-tog="assess|${esc(x.id)}|signoff" ${x.signoff?'checked':''} aria-label="Signed off"></td><td><button type="button" class="ico ghost" data-edit="assess|${esc(x.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Nothing done yet. Tap Done on a planned item, or Add.</p>';
 }
@@ -561,7 +591,6 @@ const ETR={1:[['General X-ray','xr',1000,'Recommended 1,000–2,000'],['CT','ct'
  3:[['General X-ray','xr',10000,'Primary reported'],['…paediatric X-ray','xrp',300,'Part of the 10,000'],['CT','ct',5000,'Primary reported'],['…paediatric CT','ctp',50,'Part of the 5,000'],['CT colonography','ctc',20,'At least 5 primary reported'],['CTCA','ctca',50,'At least 10 primary reported'],['MRI','mr',750,'Primary reported'],['Nuclear medicine (incl. PET)','nm',100,'Reported or reviewed'],['…PET','pet',50,'Part of the 100'],['Diagnostic mammography','mamd',100,'Reported or reviewed'],['Screening mammography','mams',500,'Reported or reviewed'],['Breast ultrasound','brus',100,'Reported or reviewed']]};
 function vTargets(){const ph=$('#anTg').value;$('#anTgs').innerHTML=ETR[ph].map(([l,k,tg,n])=>{const c=S.log.filter(AUTO[k]).reduce((s,x)=>s+num(x.count),0);return `<div><span class="small muted">${esc(l)}</span><b>${c.toLocaleString('en-NZ')} / ${tg.toLocaleString('en-NZ')}</b><div class="prog"><b style="width:${Math.min(100,c/tg*100)}%;${c>=tg?'background:var(--ok)':''}"></b></div><span class="small muted">${esc(n)}</span></div>`}).join('')}
 function vAnalytics(){
-  vTargets();
   const ps=$('#anPer'),cur=ps.value,pers=[...new Set(S.log.map(x=>period(x.date)).filter(Boolean))];
   pers.sort((a,b)=>{const y=s=>Number(s.match(/\d{4}/)[0])*2+(s.startsWith('Aug')?1:0);return y(b)-y(a)});
   ps.innerHTML='<option value="">All time</option>'+pers.map(p=>`<option>${esc(p)}</option>`).join('');ps.value=pers.includes(cur)?cur:'';
@@ -597,13 +626,14 @@ function vAnatomy(){
   $('#errList').innerHTML=er.length?`<div class="list">${er.map(x=>`<div><span class="grow"><b>${esc(x.unit||'')}</b> <span class="small muted">${esc(fmtS(x.date))}</span><br><span class="small">${esc(x.error||'')}</span>${x.fix?`<br><span class="small" style="color:var(--ok)">${esc(x.fix)}</span>`:''}</span><button type="button" class="ico ghost" data-edit="errors|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<p class="empty">No errors logged.</p>';
 }
 document.addEventListener('change',e=>{const s=e.target.closest('[data-stg]');if(!s)return;const it=S.units.find(x=>x.id===s.dataset.stg);if(it)put('units',Object.assign({},it,{stage:s.value}))});
-function vLeave(){
-  const yr=new Date();yr.setFullYear(yr.getFullYear()-1);const y0=ymd(yr);
-  const last=S.leave.filter(x=>(x.start||'')>=y0).reduce((a,x)=>a+num(x.days),0),longest=Math.max(0,...S.leave.map(x=>x.start&&x.end?Math.round((pd(x.end)-pd(x.start))/864e5)+1:0));
+function vLeave(){  const s=set(),st=pd(s.trainingStart)||new Date(2027,1,1),nw=new Date();
+  let k=(nw.getFullYear()-st.getFullYear())-((nw.getMonth()<st.getMonth()||(nw.getMonth()===st.getMonth()&&nw.getDate()<st.getDate()))?1:0);k=Math.max(0,k);
+  const ty0=ymd(new Date(st.getFullYear()+k,st.getMonth(),st.getDate())),ty1=ymd(new Date(st.getFullYear()+k+1,st.getMonth(),st.getDate()-1));
+  const tk=t=>S.leave.filter(x=>x.type===t&&(x.start||'')>=ty0&&(x.start||'')<=ty1).reduce((a,x)=>a+num(x.days),0);
+  $('#balCards').innerHTML=[['Annual','annual','p5'],['MEL','mel','p2'],['Sick','sick','p6']].map(([n,k,p])=>{const b=s[k],t=tk(n);return `<div class="card" style="background:var(--${p});border-color:transparent"><span class="small">${n} leave remaining</span><b>${b===''||b==null?'—':num(b)-t}</b><span class="small">${t} taken${b===''||b==null?' · set balance':' of '+esc(b)} this training year</span></div>`}).join('');
+  const last=S.leave.filter(x=>(x.start||'')>=ty0&&(x.start||'')<=ty1).reduce((a,x)=>a+num(x.days),0),longest=Math.max(0,...S.leave.map(x=>x.start&&x.end?Math.round((pd(x.end)-pd(x.start))/864e5)+1:0));
   const wk=last/5,lw=longest/7;
-  $('#lvRules').innerHTML=`<h3>Handbook leave rules</h3><div class="hb"><span>Leave in last 12 months</span><div class="t"><b style="width:${Math.min(100,wk/10*100)}%;background:${wk>=8?'var(--warn)':'var(--navy)'}"></b></div><span class="v">${wk.toFixed(1)} wk</span></div><div class="hb"><span>Longest single block</span><div class="t"><b style="width:${Math.min(100,lw/6*100)}%;background:${lw>=5?'var(--warn)':'var(--navy)'}"></b></div><span class="v">${lw.toFixed(1)} wk</span></div><p class="note">More than 10 weeks of leave (not in one block) in a 12-month training year may not count as accredited time. One block over 6 weeks counts as interrupted training. Talk to your DoT before either.</p>`;
-  const s=set(),tk=t=>S.leave.filter(x=>x.type===t).reduce((a,x)=>a+num(x.days),0);
-  $('#balCards').innerHTML=[['Annual','annual','p5'],['MEL','mel','p2'],['Sick','sick','p6']].map(([n,k,p])=>{const b=s[k],t=tk(n);return `<div class="card" style="background:var(--${p});border-color:transparent"><span class="small">${n} leave remaining</span><b>${b===''||b==null?'—':num(b)-t}</b><span class="small">${t} taken${b===''||b==null?' · set balance':' of '+esc(b)}</span></div>`}).join('');
+  $('#lvRules').innerHTML=`<p class="small muted" style="margin:0 0 10px">Training year ${esc(fmt(ty0))} – ${esc(fmt(ty1))}. Balances reset each year on ${esc(fmtS(ty0))}.</p><h3>Handbook leave rules</h3><div class="hb"><span>Leave this training year</span><div class="t"><b style="width:${Math.min(100,wk/10*100)}%;background:${wk>=8?'var(--warn)':'var(--navy)'}"></b></div><span class="v">${wk.toFixed(1)} wk</span></div><div class="hb"><span>Longest single block</span><div class="t"><b style="width:${Math.min(100,lw/6*100)}%;background:${lw>=5?'var(--warn)':'var(--navy)'}"></b></div><span class="v">${lw.toFixed(1)} wk</span></div><p class="note">More than 10 weeks of leave (not in one block) in a 12-month training year may not count as accredited time. One block over 6 weeks counts as interrupted training. Talk to your DoT before either.</p>`;
   const r=[...S.leave].sort((a,b)=>String(b.start).localeCompare(String(a.start)));
   $('#lvList').innerHTML=r.length?`<table class="stack"><thead><tr><th>Type</th><th>Dates</th><th class="n">Days</th><th>Note</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.type)}</td><td>${esc(fmtS(x.start))}${x.end&&x.end!==x.start?' – '+esc(fmt(x.end)):' '+esc(String(x.start||'').slice(0,4))}</td><td class="n">${esc(x.days)}</td><td>${esc(x.note)}</td><td><button type="button" class="ico ghost" data-edit="leave|${esc(x.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No leave taken yet.</p>';
 }
@@ -707,8 +737,9 @@ const hbAuto=it=>it.auto?S.log.filter(AUTO[it.auto]).reduce((s,x)=>s+num(x.count
 const ASD=()=>S.assess.filter(x=>x.status!=='Planned');
 const asN=(type,re)=>ASD().filter(x=>x.type===type&&(!re||re.test(T(x)))).length;
 const nth=(n,ph,per)=>Math.max(0,Math.min(per,n-(ph-1)*per));
-const ASM={'p1-cat':()=>nth(asN('CAT'),1,2),'p2-cat':()=>nth(asN('CAT'),2,2),'p3-cat':()=>nth(asN('CAT'),3,2),
- 'p1-msf':()=>nth(asN('Multi-Source Feedback'),1,1),'p2-msf':()=>nth(asN('Multi-Source Feedback'),2,1),'p3-msf':()=>nth(asN('Multi-Source Feedback'),3,1),
+const asP=(type,ph)=>ASD().filter(x=>x.type===type&&String(x.phase||'1')===String(ph)).length;
+const ASM={'p1-cat':()=>asP('CAT',1),'p2-cat':()=>asP('CAT',2),'p3-cat':()=>asP('CAT',3),
+ 'p1-msf':()=>asP('Multi-Source Feedback',1),'p2-msf':()=>asP('Multi-Source Feedback',2),'p3-msf':()=>asP('Multi-Source Feedback',3),
  'p1-kc':()=>asN('Key Conditions Assessment'),'p1-kc3':()=>ASD().filter(x=>x.type==='Key Conditions Assessment'&&/level\s*[34]/i.test(x.outcome||'')).length,
  'p1-rep':()=>asN('Course / module',/report writing/i),'p1-rm':()=>asN('Course / module',/research methods/i),'p2-cult':()=>asN('Course / module',/cultur/i),
  'p1-prop':()=>asN('Research',/proposal/i)};
@@ -718,7 +749,8 @@ const hbAsm=it=>ASM[it.id]?ASM[it.id]():0;
 const hbCount=it=>hbAuto(it)+hbAsm(it)+num(prog(it.id).adj);
 const hbDone=it=>!!prog(it.id).done||(!!it.tg&&!it.six&&hbCount(it)>=it.tg)||(!it.tg&&hbAsm(it)>0);
 function addM(s,m){const d=pd(s);if(!d)return null;d.setMonth(d.getMonth()+m);return ymd(d)}
-const hbDue=it=>it.date||(it.due!=null?addM(set().trainingStart,it.due):null);
+const LINK={'p1-ana':/anatomy (exam|examination)$/i,'p1-ait':/(physics|ait).*(exam|examination)$/i};
+const hbDue=it=>{if(LINK[it.id]){const m=S.milestones.find(x=>x.type==='Exam'&&LINK[it.id].test(T(x).trim()));if(m)return m.date}return it.date||(it.due!=null?addM(set().trainingStart,it.due):null)};
 function curPer(){const ts=set().trainingStart;return ts&&today()<ts?period(ts):period(today())}
 const hbOpen={};
 function hbRow(it){
@@ -775,10 +807,11 @@ $('#hbSet').onclick=()=>edit('settings',set(),null,['trainingStart','phase','kcT
 
 /* ---------- quick log ---------- */
 const ql=$('#qlog');ql.elements.date.value=today();
+$('#qMod').innerHTML=MOD.map(o=>`<option>${esc(o)}</option>`).join('');
 ql.addEventListener('click',e=>{const b=e.target.closest('[data-step]');if(!b)return;const c=ql.elements.count;c.value=Math.max(1,(Number(c.value)||1)+Number(b.dataset.step))});
 ql.onsubmit=e=>{e.preventDefault();const f=ql.elements;
   const it_={date:f.date.value,specialty:f.specialty.value.trim(),modality:f.modality.value.trim(),activity:f.activity.value,age:f.age.value,count:Number(f.count.value)||1,point:f.point.value.trim()};put('log',it_);
-  f.modality.value='';f.count.value=1;f.point.value='';f.modality.focus();$('#qlogMsg').innerHTML='Added. <button type="button" class="ico" id="undoLog">Undo</button>';$('#undoLog').onclick=()=>{del('log',it_.id);$('#qlogMsg').textContent='Removed.'}};
+  f.count.value=1;f.point.value='';f.modality.focus();$('#qlogMsg').innerHTML='Added. <button type="button" class="ico" id="undoLog">Undo</button>';$('#undoLog').onclick=()=>{del('log',it_.id);$('#qlogMsg').textContent='Removed.'}};
 function csv(rows,cols){return [cols.join(',')].concat(rows.map(r=>cols.map(c=>{const v=Array.isArray(r[c])?r[c].join('; '):(r[c]??'');return /[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':v}).join(','))).join('\n')}
 async function give(name,data){
   const d=await claude.use('downloads').catch(()=>null);
@@ -848,15 +881,16 @@ $('#bkBtn').onclick=()=>{
 };
 
 /* ---------- routing ---------- */
-const VIEWS={home:vHome,milestones:vMilestones,rotations:vRotations,handbook:vHandbook,log:vLog,casebook:vCases,assessments:vAssess,conditions:vKC,analytics:vAnalytics,anatomy:vAnatomy,leave:vLeave};
+const VIEWS={home:vHome,calendar:()=>{vYear();vMilestones();vRotations()},handbook:()=>{vHandbook();vAssess()},log:()=>{vLog();vAnalytics()},casebook:vCases,conditions:vKC,anatomy:vAnatomy,leave:vLeave};
+const ALIAS={milestones:'calendar',rotations:'calendar',assessments:'handbook',analytics:'log'};
 let curV='home';
 function render(){try{VIEWS[curV]()}catch(e){console.error(e)}}
-function route(){const h=location.hash.slice(1);curV=VIEWS[h]?h:'home';
+function route(){let h=location.hash.slice(1);const sub=ALIAS[h];if(sub)h=sub;curV=VIEWS[h]?h:'home';if(sub==='assessments'||sub==='analytics')setTimeout(()=>document.getElementById(location.hash.slice(1))?.scrollIntoView(),0);
   document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+curV));
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+curV));
   render();}
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-['#anTg','#caseReg','#rqCat','#rqSt','#logMonth','#caseMod','#asType','#kcReg','#kcStage','#anPer','#anaSec','#anaCat','#anaStg','#anaWeak'].forEach(s=>$(s).addEventListener('change',render));
+['#caseReg','#rqCat','#rqSt','#logMonth','#caseMod','#asType','#kcReg','#kcStage','#anPer','#anaSec','#anaCat','#anaStg','#anaWeak'].forEach(s=>$(s).addEventListener('change',render));
 ['#caseQ','#kcQ'].forEach(s=>$(s).addEventListener('input',render));
 route();
 if(window.claude&&claude.use)connect().catch(()=>{});
