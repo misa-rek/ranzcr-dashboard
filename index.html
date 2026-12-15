@@ -74,10 +74,10 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .hero{background:var(--navy);color:#fff;border-radius:22px;padding:26px 24px;display:grid;gap:18px}
 .hero q{font-size:clamp(24px,4vw,40px);font-weight:800;line-height:1.08;quotes:"“" "”";max-width:22ch;display:block}
 .hero .row button{background:#fff;color:#1f2a52;border-color:transparent}
-.cds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:12px}
-.cd{border-radius:18px;padding:16px;color:light-dark(#1d2440,#f3f4fb)}
+.cds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
+.cd{border-radius:18px;padding:14px;color:light-dark(#1d2440,#f3f4fb)}
 .cd b{display:block;font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
-.cd span{display:block;font-weight:600;margin-top:6px}.cd small{opacity:.75}
+.cd span{display:block;font-weight:600;margin-top:6px;font-size:15px;letter-spacing:-.01em}.cd small{opacity:.75}
 .glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}
 .glance .card b{font-size:32px;font-weight:800;display:block;line-height:1.1}
 </style>
@@ -119,6 +119,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .mo .rb.Exam{border-color:var(--accent)}.mo .rb.Application{border-color:#3d7cc9}.mo .rb.Results{border-color:var(--ok)}.mo .rb.Deadline{border-color:var(--warn)}.mo .rb.Training,.mo .rb.Personal{border-color:var(--mute)}
 .mo .rb.rot{background:light-dark(#e9f2fa,#22344a)}
 .mo .rb small,.mo .dt small{color:var(--mute)}
+.mo .rb span,.mo .rb small{display:block}
 .mo .dt{display:flex;gap:8px;font-size:14px;margin:4px 0;line-height:1.3}
 .mo .dt b{flex:none;min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
 .mo .dt i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--accent)}
@@ -458,7 +459,7 @@ function vHome(){
   const cds=pool.filter(c=>days(c.date)!=null&&days(c.date)>=0&&!seen.has(c.date+T(c))&&seen.add(c.date+T(c))).sort((a,b)=>a.date.localeCompare(b.date));
   const cmap={Pink:'p1',Mint:'p2',Butter:'p3',Lavender:'p4',Sky:'p5',Peach:'p6'};
   $('#cdList').innerHTML=cds.map((c,i)=>{const d=days(c.date);const p=cmap[c.colour]||PASTEL[i%6];
-    return `<div class="cd" style="background:var(--${p})"><b>${d}</b><small>${d===1?'day':'days'}${d>13?' · '+Math.floor(d/7)+' wk':''}</small><span>${esc(T(c))}</span><small>${esc(fmt(c.date))}</small></div>`}).join('')||'<p class="small" style="opacity:.8;grid-column:1/-1">No countdowns yet. In Manage dates, tick “Show as a countdown on Home” on any date.</p>';
+    return `<div class="cd" style="background:var(--${p})"><b>${d}</b><small>${d===1?'day':'days'}${d>13?' · '+Math.floor(d/7)+' wk':''}</small><span title="${esc(T(c))}">${esc(T(c))}</span><small>${esc(fmt(c.date))}</small></div>`}).join('')||'<p class="small" style="opacity:.8;grid-column:1/-1">No countdowns yet. In Manage dates, tick “Show as a countdown on Home” on any date.</p>';
   const wk=new Date();wk.setDate(wk.getDate()-6);const w0=ymd(wk);
   const logged=S.log.filter(x=>(x.date||'')>=w0).reduce((s,x)=>s+num(x.count),0);
   const ep=S.assess.filter(x=>x.status!=='Planned'&&!x.ep).length+S.reqs.filter(x=>x.done&&!x.ep).length+HB.filter(it=>!it.rec&&!it.six&&hbDone(it)&&!prog(it.id).ep).length;
@@ -489,9 +490,9 @@ function vYear(){
     const rots=S.rotations.filter(r=>String(r.start||'').startsWith(key)).sort((a,b)=>a.start.localeCompare(b.start));
     const dts=S.milestones.filter(x=>String(x.date||'').startsWith(key)).sort((a,b)=>a.date.localeCompare(b.date));
     return `<div class="mo ${key===cm?'cur':''}"><h4>${m0.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</h4>`+
-      dts.map(x=>`<span class="rb ${esc(x.type||'')}" data-edit="milestones|${esc(x.id)}">${esc(T(x))}<br><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`).join('')+
+      dts.map(x=>`<span class="rb ${esc(x.type||'')}" data-edit="milestones|${esc(x.id)}" title="${esc(T(x))}"><span>${esc(T(x))}</span><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`).join('')+
       (dts.length&&rots.length?'<hr class="msep">':'')+
-      rots.map(r=>`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}<br><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${esc(r.kind||'Learning block')}</small></span>`).join('')+
+      rots.map(r=>`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}" title="${esc(T(r))}"><span>${esc(T(r))}</span><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${r.kind==='Formal attachment'?'Formal':'Learning'}</small></span>`).join('')+
       (rots.length||dts.length?'':'<span class="none">Nothing yet</span>')+`</div>`}).join('');
   const ib=S.milestones.filter(m=>pd(m.date)&&pd(m.date)<y0).length,ia=S.milestones.filter(m=>pd(m.date)&&pd(m.date)>=y1).length;
   $('#yHint').innerHTML=ib||ia?[ib?`<button type="button" class="ico" id="yHb">‹ ${ib} earlier date${ib===1?'':'s'}</button>`:'',ia?`<button type="button" class="ico" id="yHa">${ia} later date${ia===1?'':'s'} ›</button>`:''].join(' '):'';
