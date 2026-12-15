@@ -116,7 +116,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .mo h4{margin:0 0 6px;font-size:15px}
 .mo .rb{display:block;border-left:4px solid #6aa8d8;background:var(--card);border-radius:6px;padding:4px 8px;margin:4px 0;font-size:14px;cursor:pointer}
 .mo .rb.formal{border-color:var(--accent)}
-.mo .rb.Exam{border-color:var(--accent)}.mo .rb.Application{border-color:#3d7cc9}.mo .rb.Results{border-color:var(--ok)}.mo .rb.Deadline{border-color:var(--warn)}.mo .rb.Training,.mo .rb.Personal{border-color:var(--mute)}
+.mo .rb.Exam{border-color:var(--accent)}.mo .rb.Handbook{border-color:#7b61c9}.mo .rb.Application{border-color:#3d7cc9}.mo .rb.Results{border-color:var(--ok)}.mo .rb.Deadline{border-color:var(--warn)}.mo .rb.Training,.mo .rb.Personal{border-color:var(--mute)}
 .mo .rb.rot{background:light-dark(#e9f2fa,#22344a)}
 .mo .rb small,.mo .dt small{color:var(--mute)}
 .mo .rb span,.mo .rb small{display:block}
@@ -179,10 +179,10 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
     <li>Part-time trainees still need 10 reporting assessments, 1 supervisor feedback round and 1 DoT review every 6 months.</li>
     <li>Recognition of prior learning doesn’t cover exams, CATs or work-based assessments.</li>
   </ul></div></details>
-  <div class="bar" style="margin-top:22px" id="assessments"><h2 style="flex:1">Assessments and records</h2><button type="button" data-add="assess" class="pri">Add</button></div>
+  <div class="bar" style="margin-top:22px" id="assessments"><h2 style="flex:1">Assessment records</h2><button type="button" data-add="assess" class="pri">Add</button></div>
   <div id="asDue"></div>
-  <div class="card" style="margin-bottom:16px"><h3>Planned</h3><div class="list" id="asPlan"></div></div>
-  <div class="bar" style="margin-bottom:8px"><h3 style="flex:1">Done</h3><select id="asType" aria-label="Type" style="width:auto"><option value="">All types</option></select></div>
+  <p class="note" style="margin:-6px 0 10px">A record of assessments you've done. What's still to do is in the phase lists above.</p>
+  <div class="bar" style="margin-bottom:8px"><h3 style="flex:1">Records</h3><select id="asType" aria-label="Type" style="width:auto"><option value="">All types</option></select></div>
   <div class="card" id="asList"></div>
   <div class="card" style="margin-top:16px">
       <div class="bar"><h2>My own goals and extras</h2><button type="button" data-add="reqs">Add</button></div>
@@ -222,7 +222,6 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
   </form>
   <p class="note">No patient names, initials, NHI, accession numbers or identifiable details here. Case numbers count Primary reporting (and Reviewing where the handbook allows it); ultrasound, fluoroscopy and procedures count Performing.</p>
   <div class="ltiles" id="logTiles"></div>
-  <div class="tot" id="logTot"></div>
   <div class="filters"><select id="logMonth" aria-label="Month"></select></div>
   <div class="card" id="logList"></div>
   <div class="bar" style="margin-top:24px" id="analytics"><h2 style="flex:1">Analytics</h2><select id="anPer" aria-label="Period" style="width:auto"></select><button type="button" id="csvAn">Export CSV</button></div>
@@ -342,12 +341,12 @@ rotations:[['title','Name'],['kind','Kind','select',['Learning block','Formal at
 reqs:[['title','Requirement'],['cat','Type','select',['Handbook','Recommended','Personal goal','Verify with DoT']],['area','Area','text',null,['Reporting','Ultrasound','Fluoroscopy','Procedures','Meetings','Research','Reviews and feedback','Early requirements','Key Conditions','Training time']],['target','Target (number, optional)','number'],['progress','Progress so far','number'],['due','Due','date'],['source','Source','text'],['evidence','Evidence','check'],['ep','In ePortfolio','check'],['signoff','Signed off','check'],['done','Complete','check'],['note','Note','area']],
 log:[['date','Date','date'],['specialty','Specialty','text',null,SPEC],['modality','Modality','select',MOD],['activity','Activity','select',ACTS],['age','Age group','select',['Adult','Paediatric']],['count','Count','number'],['point','Learning point','area']],
 cases:[['title','Pathology / finding'],['region','Region','select',REGIONS],['cats','Tags (comma separated)'],['modality','Modality','select',MOD],['scanDate','Scan date','date'],['ref','Find-again note (no NHI, names or accession numbers)'],['point','Learning point','area']],
-assess:[['title','Title'],['type','Type','select',['Reporting assessment','Performed ultrasound','Fluoroscopy','Procedural radiology','Meeting / MDM','CAT','Research','Key Conditions Assessment','Clinical Supervisor feedback','Multi-Source Feedback','DoT review','Course / module','Other']],['status','Status','select',['Planned','Done']],['phase','Phase','select',['1','2','3']],['due','Planned for','date'],['date','Date done','date'],['assessor','Assessor (role)'],['outcome','Outcome / level'],['ep','In ePortfolio','check'],['signoff','Signed off','check'],['note','Note','area']],
+assess:[['title','Title'],['type','Type','select',['Reporting assessment','Performed ultrasound','Fluoroscopy','Procedural radiology','Meeting / MDM','CAT','Research','Key Conditions Assessment','Clinical Supervisor feedback','Multi-Source Feedback','DoT review','Course / module','Other']],['phase','Phase','select',['1','2','3']],['date','Date','date'],['assessor','Assessor (role)'],['outcome','Outcome / level'],['ep','In ePortfolio','check'],['signoff','Signed off','check'],['note','Note','area']],
 kc:[['title','Condition'],['region','Region','select',REGIONS],['stage','Study stage','select',['Not started','First pass','Practised','Secure']],['conf','Confidence 0–5','number'],['formal','Formal result'],['oncall','On-call cleared','check'],['note','Case / practice notes','area']],
 units:[['title','Unit'],['section','Section'],['cat','Category','select',['1','2','3']],['stage','Stage','select',STAGES],['weak','Weak area','check'],['note','Note','area']],
 errors:[['date','Date','date'],['unit','Unit / topic'],['error','What I got wrong','area'],['fix','Correct fact / fix','area']],
 leave:[['type','Type','select',['Annual','MEL','Sick','Other']],['start','Start','date'],['end','End','date'],['days','Days','number'],['note','Note']],
-settings:[['trainingStart','Training commencement','date'],['phase','Current phase','select',['1','2','3']],['kcTarget','Key Conditions target','date'],['fte','Current FTE','number'],['annual','Annual leave per training year (days)','number'],['mel','MEL per training year (days)','number'],['sick','Sick leave per training year (days)','number']]
+settings:[['trainingStart','Training commencement','date'],['phase','Current phase','select',['1','2','3']],['fte','Current FTE','number'],['annual','Annual leave per training year (days)','number'],['mel','MEL per training year (days)','number'],['sick','Sick leave per training year (days)','number']]
 };
 const NAMES={countdowns:'countdown',milestones:'date',rotations:'rotation',reqs:'requirement',log:'log entry',cases:'case',assess:'assessment',kc:'condition',units:'unit',errors:'error',leave:'leave',settings:'settings',hb:'handbook item'};
 
@@ -464,12 +463,13 @@ function vHome(){
   const logged=S.log.filter(x=>(x.date||'')>=w0).reduce((s,x)=>s+num(x.count),0);
   const ep=S.assess.filter(x=>x.status!=='Planned'&&!x.ep).length+S.reqs.filter(x=>x.done&&!x.ep).length+HB.filter(it=>!it.rec&&!it.six&&hbDone(it)&&!prog(it.id).ep).length;
   const next=S.milestones.filter(m=>!m.done&&days(m.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
-  const ts=set().trainingStart,td=days(ts);
+  const phn=Number(set().phase||1),pcore=HB.filter(it=>it.ph===phn&&!it.rec),pdn=pcore.filter(hbDone).length;
+  const nt=HB.filter(it=>it.ph===phn&&!LINK[it.id]&&!hbDone(it)&&hbDue(it)).sort((a,b)=>hbDue(a).localeCompare(hbDue(b)))[0];
   $('#glance').innerHTML=`
    <div class="card"><span class="muted small">Logged in the last 7 days</span><b>${logged}</b><a href="#log" class="small">Quick log →</a></div>
    <div class="card"><span class="muted small">Waiting for ePortfolio</span><b>${ep}</b><a href="#assessments" class="small">Assessments →</a></div>
-   <div class="card"><span class="muted small">Next important date</span><b style="font-size:22px">${next?esc(T(next)):'—'}</b><span class="small muted">${next?esc(fmt(next.date)):''}</span></div>
-   ${ts?`<div class="card"><span class="muted small">${td>0?'Training starts in':'Training day'}</span><b>${td>0?td+' days':(1-td)}</b><span class="small muted">${esc(fmt(ts))}</span></div>`:''}`;
+   <div class="card"><span class="muted small">Next handbook task</span><b style="font-size:22px">${nt?esc(SHORT[nt.id]||nt.t):'All done'}</b><span class="small muted">${nt?esc(fmt(hbDue(nt))):''}</span></div>
+   <div class="card"><span class="muted small">Phase ${phn} progress</span><b>${pdn} / ${pcore.length}</b><a href="#handbook" class="small">Handbook →</a></div>`;
 }
 let yOff=null;
 function vYear(){
@@ -488,16 +488,16 @@ function vYear(){
   $('#yView').innerHTML=[...Array(nMo)].map((_,i)=>{
     const m0=new Date(y0.getFullYear(),y0.getMonth()+i,1),m1=new Date(m0.getFullYear(),m0.getMonth()+1,0),key=ymd(m0).slice(0,7);
     const rots=S.rotations.filter(r=>String(r.start||'').startsWith(key)).sort((a,b)=>a.start.localeCompare(b.start));
-    const dts=S.milestones.filter(x=>String(x.date||'').startsWith(key)).sort((a,b)=>a.date.localeCompare(b.date));
+    const dts=S.milestones.filter(x=>String(x.date||'').startsWith(key)).map(x=>({...x,_k:'m'})).concat(hbCal().filter(h=>String(h.date).startsWith(key)).map(h=>({id:h.id,title:h.t,date:h.date,type:'Handbook',_k:'h',done:h.done}))).sort((a,b)=>a.date.localeCompare(b.date));
     return `<div class="mo ${key===cm?'cur':''}"><h4>${m0.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</h4>`+
-      dts.map(x=>`<span class="rb ${esc(x.type||'')}" data-edit="milestones|${esc(x.id)}" title="${esc(T(x))}"><span>${esc(T(x))}</span><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`).join('')+
+      dts.map(x=>`<span class="rb ${esc(x.type||'')}" ${x._k==='h'?`data-hbe="${esc(x.id)}" style="${x.done?'opacity:.5;text-decoration:line-through':''}"`:`data-edit="milestones|${esc(x.id)}"`} title="${esc(T(x))}"><span>${esc(T(x))}</span><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`).join('')+
       (dts.length&&rots.length?'<hr class="msep">':'')+
       rots.map(r=>`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}" title="${esc(T(r))}"><span>${esc(T(r))}</span><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${r.kind==='Formal attachment'?'Formal':'Learning'}</small></span>`).join('')+
       (rots.length||dts.length?'':'<span class="none">Nothing yet</span>')+`</div>`}).join('');
-  const ib=S.milestones.filter(m=>pd(m.date)&&pd(m.date)<y0).length,ia=S.milestones.filter(m=>pd(m.date)&&pd(m.date)>=y1).length;
+  const alld=S.milestones.map(m=>m.date).concat(hbCal().map(h=>h.date)),ib=alld.filter(d=>pd(d)&&pd(d)<y0).length,ia=alld.filter(d=>pd(d)&&pd(d)>=y1).length;
   $('#yHint').innerHTML=ib||ia?[ib?`<button type="button" class="ico" id="yHb">‹ ${ib} earlier date${ib===1?'':'s'}</button>`:'',ia?`<button type="button" class="ico" id="yHa">${ia} later date${ia===1?'':'s'} ›</button>`:''].join(' '):'';
   if($('#yHb'))$('#yHb').onclick=()=>$('#yPrev').click();if($('#yHa'))$('#yHa').onclick=()=>$('#yNext').click();
-  $('#yKey').textContent='Each month shows dates first, then rotations below the line. Tap any item to edit or delete it. Use All dates or All rotations to see everything as a list, including past items and notes. Rotations have a blue background. Edge colours: pink exam or formal attachment, blue application or learning block, orange deadline, green results, grey training or personal.';
+  $('#yKey').textContent='Each month shows dates first, then rotations below the line. Tap any item to edit or delete it. Use All dates or All rotations to see everything as a list, including past items and notes. Rotations have a blue background. Edge colours: purple handbook task (tap to update it in the Handbook), pink exam or formal attachment, blue application or learning block, orange deadline, green results, grey training or personal.';
 }
 $('#yPrev').onclick=()=>{yOff=Math.max(-1,(yOff||0)-1);render()};$('#yNext').onclick=()=>{yOff=Math.min(9,(yOff||0)+1);render()};
 function vMilestones(){if(!$('#msList'))return;
@@ -516,7 +516,7 @@ function vRotations(){
   if(st&&st<=new Date()){const wks=(new Date()-st)/6048e5;el=`${Math.max(0,Math.floor(wks*num(s.fte||1)*5-lv))} working days of training time (approx.)`}
   $('#timeCard').innerHTML=`<div class="bar" style="margin-bottom:8px"><h3 style="flex:1">Training time</h3><button type="button" class="ico" id="tSet">Edit</button></div>
    <div class="small">Commencement: <b>${esc(fmt(s.trainingStart))||'not set'}</b> · FTE <b>${esc(s.fte||1)}</b></div>
-   <div class="small">Time away logged: <b>${lv} days</b> <a href="#leave">Leave →</a></div>${el?`<div class="small">${el}</div>`:''}
+${el?`<div class="small">${el}</div>`:''}
    <div class="note">Fixed exam dates don't move with FTE; progression dates can.</div>`;
   $('#tSet').onclick=()=>edit('settings',set(),null,['trainingStart','fte','phase']);
 }
@@ -540,7 +540,7 @@ function vLog(){
   $('#logTiles').innerHTML=[['Today · primary reported',sumL(x=>x.date===t&&REP(x))],['Today · all',sumL(x=>x.date===t)],['Last 7 days',sumL(x=>(x.date||'')>=w0)],['This month',sumL(x=>String(x.date).startsWith(m0))],['All time',sumL(()=>1)]].map(([l,v])=>`<div><span class="small muted">${l}</span><b>${v}</b></div>`).join('');
   const rows=S.log.filter(x=>!sel.value||String(x.date).startsWith(sel.value));
   const tot={};rows.forEach(x=>tot[x.activity||'Other']=(tot[x.activity||'Other']||0)+num(x.count));
-  $('#logTot').innerHTML=ACTS.concat(Object.keys(tot).filter(k=>!ACTS.includes(k))).filter(a=>tot[a]).map(a=>`<div><span class="small muted">${esc(a)}</span><b>${tot[a]}</b></div>`).join('')||'';
+  if($('#logTot'))$('#logTot').innerHTML=ACTS.concat(Object.keys(tot).filter(k=>!ACTS.includes(k))).filter(a=>tot[a]).map(a=>`<div><span class="small muted">${esc(a)}</span><b>${tot[a]}</b></div>`).join('')||'';
   const by={};rows.forEach(x=>(by[x.date||'']=by[x.date||'']||[]).push(x));
   const ds=Object.keys(by).sort().reverse().slice(0,sel.value?999:60);
   $('#logList').innerHTML=ds.map(d=>`<div class="day"><h3>${esc(pd(d)?pd(d).toLocaleDateString('en-NZ',{weekday:'short',day:'numeric',month:'short',year:'numeric'}):'No date')}</h3><div class="list">${by[d].map(x=>`<div><b style="min-width:2.5em">${esc(x.count)}</b><span class="grow">${esc(x.activity)} · ${esc(x.specialty)} · ${esc(x.modality)}${x.age==='Paediatric'?' · Paediatric':''}${x.point?`<br><span class="small muted">${esc(x.point)}</span>`:''}</span><button type="button" class="ico ghost" data-edit="log|${esc(x.id)}">Edit</button></div>`).join('')}</div></div>`).join('')||'<p class="empty">Nothing logged yet. Add your first entry above.</p>';
@@ -565,20 +565,21 @@ function vAssess(){
   ts.innerHTML='<option value="">All types</option>'+types.map(o=>`<option>${esc(o)}</option>`).join('');ts.value=types.includes(cur)?cur:'';
   const due=done.filter(x=>!x.ep);
   $('#asDue').innerHTML=due.length?`<div class="banner"><b>${due.length} to submit to ePortfolio</b><span class="small grow">${due.slice(0,4).map(x=>esc(T(x))).join(' · ')}${due.length>4?' …':''}</span></div>`:'';
-  $('#asPlan').innerHTML=plan.map(x=>{const d=days(x.due);return `<div><span class="grow"><b>${esc(T(x))}</b><br><span class="small muted">${esc(x.type||'')} · Phase ${esc(x.phase||'1')}${x.due?' · '+esc(fmt(x.due)):''}${/estimat/i.test(x.note||'')?' · estimated date':''}</span></span>${x.due?`<span class="chip ${d<0?'due':''}">${d<0?'Overdue':d+' days'}</span>`:''}<button type="button" class="ico" data-asdone="${esc(x.id)}">Done</button><button type="button" class="ico ghost" data-edit="assess|${esc(x.id)}">Edit</button></div>`}).join('')||'<p class="empty">Nothing planned.</p>';
+  if($('#asPlan'))$('#asPlan').innerHTML=plan.map(x=>{const d=days(x.due);return `<div><span class="grow"><b>${esc(T(x))}</b><br><span class="small muted">${esc(x.type||'')} · Phase ${esc(x.phase||'1')}${x.due?' · '+esc(fmt(x.due)):''}${/estimat/i.test(x.note||'')?' · estimated date':''}</span></span>${x.due?`<span class="chip ${d<0?'due':''}">${d<0?'Overdue':d+' days'}</span>`:''}<button type="button" class="ico" data-asdone="${esc(x.id)}">Done</button><button type="button" class="ico ghost" data-edit="assess|${esc(x.id)}">Edit</button></div>`}).join('')||'<p class="empty">Nothing planned.</p>';
   const per=curPer();
   if($('#asSix'))$('#asSix').innerHTML=`<p class="small muted" style="margin:0 0 6px">${esc(per)}</p>`+HB.filter(it=>it.six).map(it=>{const n=sixN(it.id,per);return `<div class="hb"><span>${esc(it.t)}</span><div class="t"><b style="width:${Math.min(100,n/it.tg*100)}%;background:${n>=it.tg?'var(--ok)':'var(--navy)'}"></b></div><span class="v">${n}/${it.tg}</span></div>`}).join('');
   const r=done.filter(x=>!ts.value||x.type===ts.value).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
-  $('#asList').innerHTML=r.length?`<table class="stack"><thead><tr><th>Date</th><th>Assessment</th><th>Type</th><th>Outcome</th><th>ePortfolio</th><th>Signed off</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(fmtS(x.date))}</td><td><b>${esc(T(x))}</b>${x.assessor?`<br><span class="small muted">${esc(x.assessor)}</span>`:''}</td><td>${esc(x.type)}</td><td>${esc(x.outcome)}</td><td><input type="checkbox" data-tog="assess|${esc(x.id)}|ep" ${x.ep?'checked':''} aria-label="In ePortfolio"></td><td><input type="checkbox" data-tog="assess|${esc(x.id)}|signoff" ${x.signoff?'checked':''} aria-label="Signed off"></td><td><button type="button" class="ico ghost" data-edit="assess|${esc(x.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">Nothing done yet. Tap Done on a planned item, or Add.</p>';
+  $('#asList').innerHTML=r.length?`<table class="stack"><thead><tr><th>Date</th><th>Assessment</th><th>Type</th><th>Outcome</th><th>ePortfolio</th><th>Signed off</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(fmtS(x.date))}</td><td><b>${esc(T(x))}</b>${x.assessor?`<br><span class="small muted">${esc(x.assessor)}</span>`:''}</td><td>${esc(x.type)}</td><td>${esc(x.outcome)}</td><td><input type="checkbox" data-tog="assess|${esc(x.id)}|ep" ${x.ep?'checked':''} aria-label="In ePortfolio"></td><td><input type="checkbox" data-tog="assess|${esc(x.id)}|signoff" ${x.signoff?'checked':''} aria-label="Signed off"></td><td><button type="button" class="ico ghost" data-edit="assess|${esc(x.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No records yet. Tap Add after an assessment.</p>';
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-asdone]');if(!b)return;const it=S.assess.find(x=>x.id===b.dataset.asdone);if(it)edit('assess',Object.assign({},it,{status:'Done',date:it.date||today()}))});
 function vKC(){
+  const kcT=S.milestones.find(m=>/^(kc|key conditions) target/i.test(T(m)));
   const st=set(),t0=st.trainingStart,kcA=S.assess.filter(x=>x.type==='Key Conditions Assessment'&&x.status!=='Planned');
   const sec=S.kc.filter(x=>x.stage==='Secure').length,gaps=S.kc.filter(x=>x.stage!=='Secure').length;
   $('#kcCards').innerHTML=`<div class="card"><span class="muted small">First attempt window</span><b style="font-size:22px">${esc(fmtS(addM(t0,4)))} – ${esc(fmt(addM(t0,6)))}</b><span class="small muted">Not before month 4</span></div>
    <div class="card"><span class="muted small">Level 3 needed by</span><b style="font-size:22px">${esc(fmt(addM(t0,12)))}</b><span class="small muted">Then you can join after-hours and on-call</span></div>
    <div class="card"><span class="muted small">Formal attempts recorded</span><b>${kcA.length}</b><span class="small muted">${kcA.length?esc(kcA[kcA.length-1].outcome||''):'Add one in Assessments'}</span></div>
-   <div class="card"><span class="muted small">Secure / still to secure</span><b>${sec} / ${gaps}</b><span class="small muted">${st.kcTarget?'Your target '+esc(fmt(st.kcTarget)):''}</span></div>`;
+   <div class="card"><span class="muted small">Secure / still to secure</span><b>${sec} / ${gaps}</b><span class="small muted">${kcT?'Your target '+esc(fmt(kcT.date)):''}</span></div>`;
   const regs=[...new Set(S.kc.map(x=>x.region||'Other'))].sort(),stages=['Not started','First pass','Practised','Secure'];
   const rs=$('#kcReg'),ss=$('#kcStage'),rc=rs.value,sc=ss.value;
   rs.innerHTML='<option value="">All regions</option>'+regs.map(o=>`<option>${esc(o)}</option>`).join('');rs.value=regs.includes(rc)?rc:'';
@@ -737,6 +738,8 @@ const HB=[
 {id:'p3-msf',ph:3,g:GM,t:'Multi-Source Feedback (MSF)',d:'One in Phase 3.'},
 {id:'p3-port',ph:3,g:GP,t:'Portfolio review for completion',d:'After at least 12 months in Phase 3 (60 months FTE overall). Then Fellowship.'}
 ];
+const SHORT={'p1-rad':'Radiographer attachment','p1-rep':'Report writing module','p1-mri':'MRI safety education','p1-inc':'Incident reporting','p1-kc':'KC attempt 1 due','p1-kc3':'KC Level 3 due','p1-exl':'Phase 1 exams deadline','p1-port':'Phase 2 review'};
+const hbCal=()=>{const ph=Number(set().phase||1),o=[];HB.filter(it=>it.ph===ph&&!LINK[it.id]&&hbDue(it)).forEach(it=>{o.push({id:it.id,date:hbDue(it),t:SHORT[it.id]||it.t,done:hbDone(it)});if(it.from!=null)o.push({id:it.id,date:addM(set().trainingStart,it.from),t:'KC attempt window opens',done:hbDone(it)})});return o};
 const PHN={1:['Phase 1','Building foundations · 12–24 months'],2:['Phase 2','Developing breadth · 24–48 months'],3:['Phase 3','Consolidation · at least 12 months']};
 const prog=id=>S.hb.find(x=>x.id===id)||{id};
 const hbAuto=it=>it.auto?S.log.filter(AUTO[it.auto]).reduce((s,x)=>s+num(x.count),0):0;
@@ -809,7 +812,7 @@ document.addEventListener('click',e=>{
   const sx=e.target.closest('[data-six]');if(sx){const [id,dl]=sx.dataset.six.split('|'),per=curPer(),p=Object.assign({},prog(id),{id});
     p.periods=Object.assign({},p.periods||{});p.periods[per]=Math.max(0,num(p.periods[per])+Number(dl));put('hb',p)}
 });
-$('#hbSet').onclick=()=>edit('settings',set(),null,['trainingStart','phase','kcTarget','fte']);
+$('#hbSet').onclick=()=>edit('settings',set(),null,['trainingStart','phase','fte']);
 
 /* ---------- quick log ---------- */
 const ql=$('#qlog');ql.elements.date.value=today();
