@@ -124,6 +124,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .mo .dt i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--accent)}
 .mo .dt i.Application{background:#3d7cc9}.mo .dt i.Results{background:var(--ok)}.mo .dt i.Deadline{background:var(--warn)}.mo .dt i.Training,.mo .dt i.Personal{background:var(--mute)}
 .mo .none{color:var(--mute);font-size:14px}
+.mo .msep{border:0;border-top:2px solid var(--line);margin:10px 0}
 </style>
 <section class="view" id="v-calendar">
   <div class="card">
@@ -488,13 +489,14 @@ function vYear(){
     const rots=S.rotations.filter(r=>String(r.start||'').startsWith(key)).sort((a,b)=>a.start.localeCompare(b.start));
     const dts=S.milestones.filter(x=>String(x.date||'').startsWith(key)).sort((a,b)=>a.date.localeCompare(b.date));
     return `<div class="mo ${key===cm?'cur':''}"><h4>${m0.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</h4>`+
-      rots.map(r=>({k:r.start,h:`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}<br><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${esc(r.kind||'Learning block')}</small></span>`})).concat(
-      dts.map(x=>({k:x.date,h:`<span class="rb ${esc(x.type||'')}" data-edit="milestones|${esc(x.id)}">${esc(T(x))}<br><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`}))).sort((a,b)=>String(a.k).localeCompare(String(b.k))).map(o=>o.h).join('')+
+      dts.map(x=>`<span class="rb ${esc(x.type||'')}" data-edit="milestones|${esc(x.id)}">${esc(T(x))}<br><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`).join('')+
+      (dts.length&&rots.length?'<hr class="msep">':'')+
+      rots.map(r=>`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}<br><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${esc(r.kind||'Learning block')}</small></span>`).join('')+
       (rots.length||dts.length?'':'<span class="none">Nothing yet</span>')+`</div>`}).join('');
   const ib=S.milestones.filter(m=>pd(m.date)&&pd(m.date)<y0).length,ia=S.milestones.filter(m=>pd(m.date)&&pd(m.date)>=y1).length;
   $('#yHint').innerHTML=ib||ia?[ib?`<button type="button" class="ico" id="yHb">‹ ${ib} earlier date${ib===1?'':'s'}</button>`:'',ia?`<button type="button" class="ico" id="yHa">${ia} later date${ia===1?'':'s'} ›</button>`:''].join(' '):'';
   if($('#yHb'))$('#yHb').onclick=()=>$('#yPrev').click();if($('#yHa'))$('#yHa').onclick=()=>$('#yNext').click();
-  $('#yKey').textContent='Tap any item to edit or delete it. Use All dates or All rotations to see everything as a list, including past items and notes. Rotations have a blue background. Edge colours: pink exam or formal attachment, blue application or learning block, orange deadline, green results, grey training or personal.';
+  $('#yKey').textContent='Each month shows dates first, then rotations below the line. Tap any item to edit or delete it. Use All dates or All rotations to see everything as a list, including past items and notes. Rotations have a blue background. Edge colours: pink exam or formal attachment, blue application or learning block, orange deadline, green results, grey training or personal.';
 }
 $('#yPrev').onclick=()=>{yOff=Math.max(-1,(yOff||0)-1);render()};$('#yNext').onclick=()=>{yOff=Math.min(9,(yOff||0)+1);render()};
 function vMilestones(){if(!$('#msList'))return;
