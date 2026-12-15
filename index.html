@@ -485,7 +485,7 @@ function vYear(){
   const now=new Date(),cm=ymd(now).slice(0,7);
   $('#yView').innerHTML=[...Array(nMo)].map((_,i)=>{
     const m0=new Date(y0.getFullYear(),y0.getMonth()+i,1),m1=new Date(m0.getFullYear(),m0.getMonth()+1,0),key=ymd(m0).slice(0,7);
-    const rots=S.rotations.filter(r=>pd(r.start)&&pd(r.start)<=m1&&(pd(r.end)||pd(r.start))>=m0).sort((a,b)=>a.start.localeCompare(b.start));
+    const rots=S.rotations.filter(r=>String(r.start||'').startsWith(key)).sort((a,b)=>a.start.localeCompare(b.start));
     const dts=S.milestones.filter(x=>String(x.date||'').startsWith(key)).sort((a,b)=>a.date.localeCompare(b.date));
     return `<div class="mo ${key===cm?'cur':''}"><h4>${m0.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</h4>`+
       rots.map(r=>({k:r.start,h:`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}<br><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${esc(r.kind||'Learning block')}</small></span>`})).concat(
