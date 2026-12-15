@@ -110,20 +110,22 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .req{padding:10px 0;border-top:1px solid var(--line)}.req:first-child{border-top:0}
 .req .ticks{display:flex;gap:14px;flex-wrap:wrap;margin-top:4px}
 .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.filters select{width:auto}
-.yv{position:relative;margin-top:8px}
-.yv .mh{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));font-size:12px;color:var(--mute);border-bottom:1px solid var(--line);padding-bottom:4px}
-.yv .mh span{border-left:1px solid var(--line);padding-left:4px}
-.yv .lane{position:relative;height:34px;margin-top:6px}
-.yv .blk{position:absolute;top:0;bottom:0;border-radius:8px;background:var(--p5);font-size:12px;font-weight:600;padding:2px 6px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;line-height:30px;cursor:pointer;color:light-dark(#1d2440,#f3f4fb)}
-.yv .blk.formal{background:var(--p1)}
-.yv .dts{position:relative;height:30px;margin-top:8px}
-.yv .dot{position:absolute;top:4px;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--accent);border:2px solid var(--card)}
-.yv .dot.Application{background:#3d7cc9}.yv .dot.Results{background:var(--ok)}.yv .dot.Deadline{background:var(--warn)}
-.yv .now{position:absolute;top:0;bottom:0;width:2px;background:var(--accent);z-index:2}
+.yv{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));margin-top:10px}
+.mo{background:var(--bg);border-radius:14px;padding:12px;min-height:96px}
+.mo.cur{outline:2px solid var(--accent)}
+.mo h4{margin:0 0 6px;font-size:15px}
+.mo .rb{display:block;border-left:4px solid #6aa8d8;background:var(--card);border-radius:6px;padding:4px 8px;margin:4px 0;font-size:14px;cursor:pointer}
+.mo .rb.formal{border-color:var(--accent)}
+.mo .rb small,.mo .dt small{color:var(--mute)}
+.mo .dt{display:flex;gap:8px;font-size:14px;margin:4px 0;line-height:1.3}
+.mo .dt b{flex:none;min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
+.mo .dt i{flex:none;width:8px;height:8px;border-radius:50%;margin-top:6px;background:var(--accent)}
+.mo .dt i.Application{background:#3d7cc9}.mo .dt i.Results{background:var(--ok)}.mo .dt i.Deadline{background:var(--warn)}.mo .dt i.Training,.mo .dt i.Personal{background:var(--mute)}
+.mo .none{color:var(--mute);font-size:14px}
 </style>
 <section class="view" id="v-calendar">
   <div class="card">
-    <div class="bar" style="margin-bottom:4px"><h2 style="flex:1">Training year</h2><button type="button" class="ico" id="yPrev" aria-label="Previous year">‹</button><b id="yLbl" class="small"></b><button type="button" class="ico" id="yNext" aria-label="Next year">›</button></div>
+    <div class="bar" style="margin-bottom:4px"><h2 style="flex:1">Training year by month</h2><button type="button" class="ico" id="yPrev" aria-label="Previous year">‹</button><b id="yLbl" class="small"></b><button type="button" class="ico" id="yNext" aria-label="Next year">›</button></div>
     <div class="yv" id="yView"></div>
     <p class="note" id="yKey"></p>
   </div>
@@ -479,19 +481,18 @@ let yOff=null;
 function vYear(){
   const st=pd(set().trainingStart)||new Date(2027,1,1);
   if(yOff==null){const t=new Date();yOff=Math.max(0,Math.floor(((t.getFullYear()-st.getFullYear())*12+t.getMonth()-st.getMonth())/12))}
-  const y0=new Date(st.getFullYear()+yOff,st.getMonth(),st.getDate()),y1=new Date(y0.getFullYear()+1,y0.getMonth(),y0.getDate()),span=y1-y0;
-  const pos=d=>Math.max(0,Math.min(100,(d-y0)/span*100));
-  $('#yLbl').textContent=`Year ${yOff+1} · ${fmtS(ymd(y0))} ${y0.getFullYear()} – ${fmt(ymd(new Date(y1-864e5)))}`;
-  const months=[...Array(12)].map((_,i)=>new Date(y0.getFullYear(),y0.getMonth()+i,1).toLocaleDateString('en-NZ',{month:'short'}));
-  const rots=S.rotations.filter(r=>pd(r.start)&&pd(r.start)<y1&&(pd(r.end)||pd(r.start))>=y0).sort((a,b)=>a.start.localeCompare(b.start));
-  const lanes=[];rots.forEach(r=>{let l=lanes.findIndex(x=>x<r.start);if(l<0){l=lanes.length;lanes.push('')}lanes[l]=r.end||r.start;r._l=l});
-  const dts=S.milestones.filter(m=>pd(m.date)&&pd(m.date)>=y0&&pd(m.date)<y1);
-  const now=new Date();
-  $('#yView').innerHTML=`<div class="mh">${months.map(m=>`<span>${m}</span>`).join('')}</div>`+
-    (now>=y0&&now<y1?`<div class="now" style="left:${pos(now)}%" title="Today"></div>`:'')+
-    lanes.map((_,l)=>`<div class="lane">${rots.filter(r=>r._l===l).map(r=>{const a=pos(pd(r.start)),b=pos(new Date((pd(r.end)||pd(r.start)).getTime()+864e5));return `<div class="blk ${r.kind==='Formal attachment'?'formal':''}" style="left:${a}%;width:${Math.max(1.2,b-a)}%" title="${esc(T(r))} · ${esc(fmtS(r.start))} – ${esc(fmt(r.end))}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}</div>`}).join('')}</div>`).join('')+
-    `<div class="dts">${dts.map(m=>`<span class="dot ${esc(m.type||'')}" style="left:${pos(pd(m.date))}%" title="${esc(T(m))} · ${esc(fmt(m.date))}"></span>`).join('')}</div>`;
-  $('#yKey').textContent=rots.length||dts.length?`${rots.length} rotation${rots.length===1?'':'s'} and ${dts.length} date${dts.length===1?'':'s'} this year. Hover or tap a block for details; dots are dates (pink exam, blue application, orange deadline, green results).`:'Nothing in this training year yet.';
+  const y0=new Date(st.getFullYear()+yOff,st.getMonth(),1),y1=new Date(y0.getFullYear()+1,y0.getMonth(),1);
+  $('#yLbl').textContent=`Year ${yOff+1} · ${y0.toLocaleDateString('en-NZ',{month:'short',year:'numeric'})} – ${new Date(y1-864e5).toLocaleDateString('en-NZ',{month:'short',year:'numeric'})}`;
+  const now=new Date(),cm=ymd(now).slice(0,7);
+  $('#yView').innerHTML=[...Array(12)].map((_,i)=>{
+    const m0=new Date(y0.getFullYear(),y0.getMonth()+i,1),m1=new Date(m0.getFullYear(),m0.getMonth()+1,0),key=ymd(m0).slice(0,7);
+    const rots=S.rotations.filter(r=>pd(r.start)&&pd(r.start)<=m1&&(pd(r.end)||pd(r.start))>=m0).sort((a,b)=>a.start.localeCompare(b.start));
+    const dts=S.milestones.filter(x=>String(x.date||'').startsWith(key)).sort((a,b)=>a.date.localeCompare(b.date));
+    return `<div class="mo ${key===cm?'cur':''}"><h4>${m0.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</h4>`+
+      rots.map(r=>`<span class="rb ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}<br><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))}</small></span>`).join('')+
+      dts.map(x=>`<div class="dt"><b>${pd(x.date).getDate()}</b><i class="${esc(x.type||'')}"></i><span>${esc(T(x))}</span></div>`).join('')+
+      (rots.length||dts.length?'':'<span class="none">Nothing yet</span>')+`</div>`}).join('');
+  $('#yKey').textContent='Blue-edged boxes are rotations (pink edge = formal attachment); tap one to edit. Dot colours: pink exam, blue application, orange deadline, green results, grey training or personal.';
 }
 $('#yPrev').onclick=()=>{yOff=Math.max(0,(yOff||0)-1);render()};$('#yNext').onclick=()=>{yOff=Math.min(9,(yOff||0)+1);render()};
 function vMilestones(){
