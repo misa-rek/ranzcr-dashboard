@@ -128,22 +128,11 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 <section class="view" id="v-calendar">
   <div class="card">
     <div class="bar" style="margin-bottom:4px"><h2 style="flex:1">Training year by month</h2><button type="button" class="ico" id="yPrev" aria-label="Previous year">‹</button><b id="yLbl" class="small"></b><button type="button" class="ico" id="yNext" aria-label="Next year">›</button></div>
+    <div class="row" style="margin-bottom:4px"><button type="button" class="pri" data-add="milestones">Add date</button><button type="button" data-add="rotations">Add rotation</button><button type="button" class="ghost" data-manage="milestones">All dates</button><button type="button" class="ghost" data-manage="rotations">All rotations</button></div>
     <div class="yv" id="yView"></div>
     <p class="note" id="yKey"></p>
   </div>
-  <div class="two" style="margin-top:16px">
-    <div class="card">
-      <div class="bar"><h2>Important dates</h2><button type="button" data-manage="milestones">Manage dates</button></div>
-      <div class="tl" id="msList"></div>
-    </div>
-    <div class="grid" style="align-content:start">
-      <div class="card">
-        <div class="bar"><h2>Rotations</h2><button type="button" data-manage="rotations">Manage</button></div>
-        <div id="rotList"></div>
-      </div>
-      <div class="card" id="timeCard"></div>
-    </div>
-  </div>
+  <div class="card" id="timeCard" style="margin-top:16px"></div>
 </section>
 
 
@@ -494,10 +483,10 @@ function vYear(){
       rots.map(r=>({k:r.start,h:`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}<br><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${esc(r.kind||'Learning block')}</small></span>`})).concat(
       dts.map(x=>({k:x.date,h:`<span class="rb ${esc(x.type||'')}" data-edit="milestones|${esc(x.id)}">${esc(T(x))}<br><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`}))).sort((a,b)=>String(a.k).localeCompare(String(b.k))).map(o=>o.h).join('')+
       (rots.length||dts.length?'':'<span class="none">Nothing yet</span>')+`</div>`}).join('');
-  $('#yKey').textContent='Tap any item to edit it. Rotations have a blue background. Edge colours: pink exam or formal attachment, blue application or learning block, orange deadline, green results, grey training or personal.';
+  $('#yKey').textContent='Tap any item to edit or delete it. Use All dates or All rotations to see everything as a list, including past items and notes. Rotations have a blue background. Edge colours: pink exam or formal attachment, blue application or learning block, orange deadline, green results, grey training or personal.';
 }
 $('#yPrev').onclick=()=>{yOff=Math.max(0,(yOff||0)-1);render()};$('#yNext').onclick=()=>{yOff=Math.min(9,(yOff||0)+1);render()};
-function vMilestones(){
+function vMilestones(){if(!$('#msList'))return;
   const ms=[...S.milestones].sort((a,b)=>String(a.date).localeCompare(String(b.date)));let y='',h='';
   for(const m of ms){const yr=String(m.date||'').slice(0,4)||'Undated';if(yr!==y){y=yr;h+=`<div class="yr">${esc(yr)}</div>`}
     const d=days(m.date);
@@ -506,7 +495,7 @@ function vMilestones(){
 }
 function vRotations(){
   const r=[...S.rotations].sort((a,b)=>String(a.start).localeCompare(String(b.start)));const t=today();
-  $('#rotList').innerHTML=r.map(x=>{const now=x.start<=t&&(!x.end||x.end>=t);const wk=x.start&&x.end?Math.round((pd(x.end)-pd(x.start))/6048e5+1/7):'';
+  if($('#rotList'))$('#rotList').innerHTML=r.map(x=>{const now=x.start<=t&&(!x.end||x.end>=t);const wk=x.start&&x.end?Math.round((pd(x.end)-pd(x.start))/6048e5+1/7):'';
     return `<div class="rot ${x.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(x.id)}" style="cursor:pointer"><div class="row"><b class="grow">${esc(T(x))}</b>${now?'<span class="chip" style="background:var(--p2)">Now</span>':''}<span class="chip">${esc(x.kind||'Learning block')}</span></div><span class="small muted">${esc(fmtS(x.start))}${x.end?' – '+esc(fmt(x.end)):''}${wk?' · '+wk+' wk':''}${x.fte&&x.fte!=1?' · '+esc(x.fte)+' FTE':''}</span>${x.note?`<div class="small">${esc(x.note)}</div>`:''}</div>`}).join('')||'<p class="empty">No rotations yet.</p>';
   const s=set(),lv=S.leave.reduce((a,x)=>a+num(x.days),0);
   const st=pd(s.trainingStart);let el='';
@@ -884,7 +873,7 @@ $('#bkBtn').onclick=()=>{
 };
 
 /* ---------- routing ---------- */
-const VIEWS={home:vHome,calendar:()=>{vYear();vMilestones();vRotations()},handbook:()=>{vHandbook();vAssess()},log:()=>{vLog();vAnalytics()},casebook:vCases,conditions:vKC,anatomy:vAnatomy,leave:vLeave};
+const VIEWS={home:vHome,calendar:()=>{vYear();vRotations()},handbook:()=>{vHandbook();vAssess()},log:()=>{vLog();vAnalytics()},casebook:vCases,conditions:vKC,anatomy:vAnatomy,leave:vLeave};
 const ALIAS={milestones:'calendar',rotations:'calendar',assessments:'handbook',analytics:'log'};
 let curV='home';
 function render(){try{VIEWS[curV]()}catch(e){console.error(e)}}
