@@ -242,6 +242,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 
 
 <style>
+.kcd span{display:flex;flex-direction:column;line-height:1.2}.kcd small{color:var(--mute);font-size:12px}
 .conf{display:inline-flex;gap:3px}.conf button{min-height:32px;width:32px;padding:0;border-radius:8px;font-size:13px}
 .conf button.on{background:var(--navy);color:#fff}
 .regs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));margin-bottom:14px}
@@ -341,7 +342,7 @@ reqs:[['title','Requirement'],['cat','Type','select',['Handbook','Recommended','
 log:[['date','Date','date'],['specialty','Specialty','text',null,SPEC],['modality','Modality','select',MOD],['activity','Activity','select',ACTS],['age','Age group','select',['Adult','Paediatric']],['count','Count','number'],['point','Learning point','area']],
 cases:[['title','Pathology / finding'],['region','Region','select',REGIONS],['cats','Tags (comma separated)'],['modality','Modality','select',MOD],['scanDate','Scan date','date'],['ref','Find-again note (no NHI, names or accession numbers)'],['point','Learning point','area']],
 assess:[['title','Title'],['type','Type','select',['Reporting assessment','Performed ultrasound','Fluoroscopy','Procedural radiology','Meeting / MDM','CAT','Research','Key Conditions Assessment','Clinical Supervisor feedback','Multi-Source Feedback','DoT review','Course / module','Other']],['phase','Phase','select',['1','2','3']],['date','Date','date'],['assessor','Assessor (role)'],['outcome','Outcome / level'],['ep','In ePortfolio','check'],['signoff','Signed off','check'],['note','Note','area']],
-kc:[['title','Condition (short name)'],['full','Official wording','area'],['region','Region','select',REGIONS],['formal','Formal result'],['oncall','On-call cleared','check'],['note','Case / practice notes','area']],
+kc:[['title','Condition (short name)'],['full','Official wording','area'],['region','Region','select',REGIONS],['fpD','First pass date','date'],['prD','Practised date','date'],['secD','Secure date','date'],['formal','Formal result'],['oncall','On-call cleared','check'],['note','Case / practice notes','area']],
 units:[['title','Unit'],['section','Section'],['cat','Category','select',['1','2','3']],['stage','Stage','select',STAGES],['weak','Weak area','check'],['note','Note','area']],
 errors:[['date','Date','date'],['unit','Unit / topic'],['error','What I got wrong','area'],['fix','Correct fact / fix','area']],
 leave:[['type','Type','select',['Annual','MEL','Sick','Other']],['days','Days taken','number'],['start','Date','date'],['note','Note']],
@@ -431,6 +432,7 @@ function edit(kind,item,after,only){
       else if(k==='cats')it[k]=el.value.split(',').map(s=>s.trim()).filter(Boolean);else it[k]=el.value.trim()}
     if(kind==='leave'&&(it.days===''||it.days==null)&&it.start)it.days=workdays(it.start,it.end||it.start);
     if(kind==='settings')it.id='main';
+    if(kind==='kc'){const fl=kcF(it);for(const f of ['fp','pr','sec'])if(it[f+'D'])fl[f]=true;Object.assign(it,fl,{stage:fl.sec?'Secure':fl.pr?'Practised':fl.fp?'First pass':'Not started'})}
     put(kind,it);after?after():close();toast('Saved')};
 }
 function manage(kind,title){
@@ -574,7 +576,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-asdone]');
 const KCO=['Not started','First pass','Practised','Secure'];
 const kcF=x=>{const i=KCO.indexOf(x.stage||'Not started');return {fp:x.fp??i>=1,pr:x.pr??i>=2,sec:x.sec??i>=3}};
 document.addEventListener('change',e=>{const c=e.target.closest('[data-kcf]');if(!c)return;const [id,f]=c.dataset.kcf.split('|'),it=S.kc.find(x=>x.id===id);if(!it)return;
-  const fl=Object.assign(kcF(it),{[f]:c.checked});put('kc',Object.assign({},it,fl,{stage:fl.sec?'Secure':fl.pr?'Practised':fl.fp?'First pass':'Not started'}))});
+  const fl=Object.assign(kcF(it),{[f]:c.checked});put('kc',Object.assign({},it,fl,{[f+'D']:c.checked?today():''},{stage:fl.sec?'Secure':fl.pr?'Practised':fl.fp?'First pass':'Not started'}))});
 function vKC(){
   const kcT=S.milestones.find(m=>/^(kc|key conditions) target/i.test(T(m)));
   const st=set(),t0=st.trainingStart,kcA=S.assess.filter(x=>x.type==='Key Conditions Assessment'&&x.status!=='Planned');
@@ -590,7 +592,7 @@ function vKC(){
   $('#kcRegs').innerHTML=regs.map(g=>{const a=S.kc.filter(x=>(x.region||'Other')===g),ok=a.filter(x=>x.stage==='Secure').length;return `<div class="card"><div class="row small"><b class="grow">${esc(g==='Obstetrics and gynaecology'?'O&G':g)}</b>${ok}/${a.length} secure</div><div class="prog" style="margin-top:6px"><b style="width:${a.length?ok/a.length*100:0}%;background:var(--ok)"></b></div></div>`}).join('');
   const q=$('#kcQ').value.toLowerCase();
   const r=S.kc.filter(x=>(!rs.value||(x.region||'Other')===rs.value)&&(!ss.value||(x.stage||'Not started')===ss.value)&&(!q||T(x).toLowerCase().includes(q)));
-  $('#kcList').innerHTML=r.length?`<div class="list">${r.sort((a,b)=>(REGIONS.indexOf(a.region)+1||99)-(REGIONS.indexOf(b.region)+1||99)||String(a.id).localeCompare(String(b.id))).map(x=>`<div><span class="grow"><b>${esc(T(x))}</b><br><span class="small muted">${x.full&&x.full!==T(x)?esc(x.full)+'<br>':''}${esc(x.region||'')}${x.source?' · '+esc(x.source.replace('Learning Outcomes v1.3, Appendix 1, ','LO ')):''}${x.formal?' · Formal: '+esc(x.formal):''}</span></span>${[['fp','First pass'],['pr','Practised'],['sec','Secure']].map(([f,l])=>`<label class="tick small"><input type="checkbox" data-kcf="${esc(x.id)}|${f}" ${kcF(x)[f]?'checked':''}> ${l}</label>`).join('')}<button type="button" class="ico ghost" data-edit="kc|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<div class="empty">No conditions yet.<br>Import your old backup (Backup data) to bring your full list across, or tap <b>Paste list</b> and paste it in.</div>';
+  $('#kcList').innerHTML=r.length?`<div class="list">${r.sort((a,b)=>(REGIONS.indexOf(a.region)+1||99)-(REGIONS.indexOf(b.region)+1||99)||String(a.id).localeCompare(String(b.id))).map(x=>`<div><span class="grow"><b>${esc(T(x))}</b><br><span class="small muted">${x.full&&x.full!==T(x)?esc(x.full)+'<br>':''}${esc(x.region||'')}${x.source?' · '+esc(x.source.replace('Learning Outcomes v1.3, Appendix 1, ','LO ')):''}${x.formal?' · Formal: '+esc(x.formal):''}</span></span>${[['fp','First pass'],['pr','Practised'],['sec','Secure']].map(([f,l])=>`<label class="tick small kcd"><input type="checkbox" data-kcf="${esc(x.id)}|${f}" ${kcF(x)[f]?'checked':''}><span>${l}<small>${kcF(x)[f]&&x[f+'D']?esc(fmtS(x[f+'D'])):'&nbsp;'}</small></span></label>`).join('')}<button type="button" class="ico ghost" data-edit="kc|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<div class="empty">No conditions yet.<br>Import your old backup (Backup data) to bring your full list across, or tap <b>Paste list</b> and paste it in.</div>';
 }
 document.addEventListener('change',e=>{const s_=e.target.closest('[data-kcs]');if(!s_)return;const it=S.kc.find(x=>x.id===s_.dataset.kcs);if(it)put('kc',Object.assign({},it,{stage:s_.value}))});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-conf]');if(!b)return;const [id,n]=b.dataset.conf.split('|');const it=S.kc.find(x=>x.id===id);if(it)put('kc',Object.assign({},it,{conf:num(it.conf)==n?n-1:Number(n)}))});
