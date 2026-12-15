@@ -116,6 +116,8 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .mo h4{margin:0 0 6px;font-size:15px}
 .mo .rb{display:block;border-left:4px solid #6aa8d8;background:var(--card);border-radius:6px;padding:4px 8px;margin:4px 0;font-size:14px;cursor:pointer}
 .mo .rb.formal{border-color:var(--accent)}
+.mo .rb.Exam{border-color:var(--accent)}.mo .rb.Application{border-color:#3d7cc9}.mo .rb.Results{border-color:var(--ok)}.mo .rb.Deadline{border-color:var(--warn)}.mo .rb.Training,.mo .rb.Personal{border-color:var(--mute)}
+.mo .rb.rot{background:light-dark(#e9f2fa,#22344a)}
 .mo .rb small,.mo .dt small{color:var(--mute)}
 .mo .dt{display:flex;gap:8px;font-size:14px;margin:4px 0;line-height:1.3}
 .mo .dt b{flex:none;min-width:1.6em;text-align:right;font-variant-numeric:tabular-nums}
@@ -489,10 +491,10 @@ function vYear(){
     const rots=S.rotations.filter(r=>pd(r.start)&&pd(r.start)<=m1&&(pd(r.end)||pd(r.start))>=m0).sort((a,b)=>a.start.localeCompare(b.start));
     const dts=S.milestones.filter(x=>String(x.date||'').startsWith(key)).sort((a,b)=>a.date.localeCompare(b.date));
     return `<div class="mo ${key===cm?'cur':''}"><h4>${m0.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</h4>`+
-      rots.map(r=>`<span class="rb ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}<br><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))}</small></span>`).join('')+
-      dts.map(x=>`<div class="dt"><b>${pd(x.date).getDate()}</b><i class="${esc(x.type||'')}"></i><span>${esc(T(x))}</span></div>`).join('')+
+      rots.map(r=>({k:r.start,h:`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}<br><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${esc(r.kind||'Learning block')}</small></span>`})).concat(
+      dts.map(x=>({k:x.date,h:`<span class="rb ${esc(x.type||'')}" data-edit="milestones|${esc(x.id)}">${esc(T(x))}<br><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`}))).sort((a,b)=>String(a.k).localeCompare(String(b.k))).map(o=>o.h).join('')+
       (rots.length||dts.length?'':'<span class="none">Nothing yet</span>')+`</div>`}).join('');
-  $('#yKey').textContent='Blue-edged boxes are rotations (pink edge = formal attachment); tap one to edit. Dot colours: pink exam, blue application, orange deadline, green results, grey training or personal.';
+  $('#yKey').textContent='Tap any item to edit it. Rotations have a blue background. Edge colours: pink exam or formal attachment, blue application or learning block, orange deadline, green results, grey training or personal.';
 }
 $('#yPrev').onclick=()=>{yOff=Math.max(0,(yOff||0)-1);render()};$('#yNext').onclick=()=>{yOff=Math.min(9,(yOff||0)+1);render()};
 function vMilestones(){
