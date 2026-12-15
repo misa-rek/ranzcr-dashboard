@@ -129,6 +129,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
   <div class="card">
     <div class="bar" style="margin-bottom:4px"><h2 style="flex:1">Training year by month</h2><button type="button" class="ico" id="yPrev" aria-label="Previous year">‹</button><b id="yLbl" class="small"></b><button type="button" class="ico" id="yNext" aria-label="Next year">›</button></div>
     <div class="row" style="margin-bottom:4px"><button type="button" class="pri" data-add="milestones">Add date</button><button type="button" data-add="rotations">Add rotation</button><button type="button" class="ghost" data-manage="milestones">All dates</button><button type="button" class="ghost" data-manage="rotations">All rotations</button></div>
+    <div class="row small" id="yHint" style="margin-top:6px"></div>
     <div class="yv" id="yView"></div>
     <p class="note" id="yKey"></p>
   </div>
@@ -471,11 +472,18 @@ function vHome(){
 let yOff=null;
 function vYear(){
   const st=pd(set().trainingStart)||new Date(2027,1,1);
-  if(yOff==null){const t=new Date();yOff=Math.max(0,Math.floor(((t.getFullYear()-st.getFullYear())*12+t.getMonth()-st.getMonth())/12))}
-  const y0=new Date(st.getFullYear()+yOff,st.getMonth(),1),y1=new Date(y0.getFullYear()+1,y0.getMonth(),1);
-  $('#yLbl').textContent=`Year ${yOff+1} · ${y0.toLocaleDateString('en-NZ',{month:'short',year:'numeric'})} – ${new Date(y1-864e5).toLocaleDateString('en-NZ',{month:'short',year:'numeric'})}`;
+  const tn=new Date(),pre=new Date(tn.getFullYear(),tn.getMonth(),1),stM=new Date(st.getFullYear(),st.getMonth(),1);
+  const hasPre=pre<stM||S.milestones.some(m=>pd(m.date)&&pd(m.date)<stM)||S.rotations.some(r=>pd(r.start)&&pd(r.start)<stM);
+  if(yOff==null){yOff=tn<stM?0:Math.floor(((tn.getFullYear()-st.getFullYear())*12+tn.getMonth()-st.getMonth())/12)}
+  if(yOff<0&&!hasPre)yOff=0;
+  let y0,y1;
+  if(yOff<0){const ear=[pre,...S.milestones.map(m=>pd(m.date)),...S.rotations.map(r=>pd(r.start))].filter(d=>d&&d<stM).sort((a,b)=>a-b)[0]||pre;y0=new Date(ear.getFullYear(),ear.getMonth(),1);y1=stM}
+  else{y0=new Date(st.getFullYear()+yOff,st.getMonth(),1);y1=new Date(y0.getFullYear()+1,y0.getMonth(),1)}
+  const nMo=(y1.getFullYear()-y0.getFullYear())*12+y1.getMonth()-y0.getMonth();
+  $('#yLbl').textContent=`${yOff<0?'Before training':'Year '+(yOff+1)} · ${y0.toLocaleDateString('en-NZ',{month:'short',year:'numeric'})} – ${new Date(y1-864e5).toLocaleDateString('en-NZ',{month:'short',year:'numeric'})}`;
+  $('#yPrev').disabled=yOff<0||(yOff===0&&!hasPre);
   const now=new Date(),cm=ymd(now).slice(0,7);
-  $('#yView').innerHTML=[...Array(12)].map((_,i)=>{
+  $('#yView').innerHTML=[...Array(nMo)].map((_,i)=>{
     const m0=new Date(y0.getFullYear(),y0.getMonth()+i,1),m1=new Date(m0.getFullYear(),m0.getMonth()+1,0),key=ymd(m0).slice(0,7);
     const rots=S.rotations.filter(r=>pd(r.start)&&pd(r.start)<=m1&&(pd(r.end)||pd(r.start))>=m0).sort((a,b)=>a.start.localeCompare(b.start));
     const dts=S.milestones.filter(x=>String(x.date||'').startsWith(key)).sort((a,b)=>a.date.localeCompare(b.date));
@@ -483,9 +491,12 @@ function vYear(){
       rots.map(r=>({k:r.start,h:`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}">${esc(T(r))}<br><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${esc(r.kind||'Learning block')}</small></span>`})).concat(
       dts.map(x=>({k:x.date,h:`<span class="rb ${esc(x.type||'')}" data-edit="milestones|${esc(x.id)}">${esc(T(x))}<br><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`}))).sort((a,b)=>String(a.k).localeCompare(String(b.k))).map(o=>o.h).join('')+
       (rots.length||dts.length?'':'<span class="none">Nothing yet</span>')+`</div>`}).join('');
+  const ib=S.milestones.filter(m=>pd(m.date)&&pd(m.date)<y0).length,ia=S.milestones.filter(m=>pd(m.date)&&pd(m.date)>=y1).length;
+  $('#yHint').innerHTML=ib||ia?[ib?`<button type="button" class="ico" id="yHb">‹ ${ib} earlier date${ib===1?'':'s'}</button>`:'',ia?`<button type="button" class="ico" id="yHa">${ia} later date${ia===1?'':'s'} ›</button>`:''].join(' '):'';
+  if($('#yHb'))$('#yHb').onclick=()=>$('#yPrev').click();if($('#yHa'))$('#yHa').onclick=()=>$('#yNext').click();
   $('#yKey').textContent='Tap any item to edit or delete it. Use All dates or All rotations to see everything as a list, including past items and notes. Rotations have a blue background. Edge colours: pink exam or formal attachment, blue application or learning block, orange deadline, green results, grey training or personal.';
 }
-$('#yPrev').onclick=()=>{yOff=Math.max(0,(yOff||0)-1);render()};$('#yNext').onclick=()=>{yOff=Math.min(9,(yOff||0)+1);render()};
+$('#yPrev').onclick=()=>{yOff=Math.max(-1,(yOff||0)-1);render()};$('#yNext').onclick=()=>{yOff=Math.min(9,(yOff||0)+1);render()};
 function vMilestones(){if(!$('#msList'))return;
   const ms=[...S.milestones].sort((a,b)=>String(a.date).localeCompare(String(b.date)));let y='',h='';
   for(const m of ms){const yr=String(m.date||'').slice(0,4)||'Undated';if(yr!==y){y=yr;h+=`<div class="yr">${esc(yr)}</div>`}
