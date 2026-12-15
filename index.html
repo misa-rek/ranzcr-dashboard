@@ -222,11 +222,12 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
   </form>
   <p class="note">No patient names, initials, NHI, accession numbers or identifiable details here. Case numbers count Primary reporting (and Reviewing where the handbook allows it); ultrasound, fluoroscopy and procedures count Performing.</p>
   <div class="ltiles" id="logTiles"></div>
+  <div class="card" style="margin-bottom:14px"><div class="bar" style="margin-bottom:6px"><h3 style="flex:1">Case numbers vs handbook targets</h3><select id="anTg" aria-label="Target" style="width:auto"><option value="1">Phase 1 (recommended)</option><option value="2">Phase 2 (recommended)</option><option value="3">End of training (required)</option></select></div><div class="tgs" id="anTgs"></div><p class="note">All time, from this log. CT includes CT colonography and CTCA; nuclear medicine includes PET. Each entry counts once.</p></div>
   <div class="filters"><select id="logMonth" aria-label="Month"></select></div>
   <div class="card" id="logList"></div>
   <div class="bar" style="margin-top:24px" id="analytics"><h2 style="flex:1">Analytics</h2><select id="anPer" aria-label="Period" style="width:auto"></select><button type="button" id="csvAn">Export CSV</button></div>
   <div id="anBody"></div>
-  <p class="note">Case numbers against the handbook targets are in the Handbook tab, under each phase.</p>
+  <p class="note"></p>
 </section>
 
 <style>
@@ -782,7 +783,8 @@ function vHandbook(){
   $('#hbPhases').innerHTML=[1,2,3].map(n=>{
     const items=HB.filter(it=>it.ph===n),core=items.filter(it=>!it.rec),dn=core.filter(hbDone).length;
     const open=hbOpen[n]!=null?hbOpen[n]:n===ph;let g='',h='';
-    for(const it of items){if(it.g!==g){g=it.g;h+=`<h3>${esc(g)}</h3>`}h+=hbRow(it)}
+    for(const it of items){if(it.g===GE)continue;if(it.g!==g){g=it.g;h+=`<h3>${esc(g)}</h3>`}h+=hbRow(it)}
+    const ge=items.filter(it=>it.g===GE);if(ge.length){const met=ge.filter(hbDone).length;h+=`<h3>${GE}</h3><div class="hi"><span class="grow small">${met} of ${ge.length} ${ge[0].rec?'recommended':'required'} targets met. Counters are in the <a href="#log">Log tab →</a></span></div>`}
     return `<details class="ph" data-ph="${n}" ${open?'open':''}><summary><h2>${PHN[n][0]}</h2><span class="small muted">${PHN[n][1]}</span><span class="chip ${dn===core.length?'ok':''}">${dn} of ${core.length} done</span></summary><div class="phb">${h}</div></details>`}).join('');
   document.querySelectorAll('.ph').forEach(d=>d.addEventListener('toggle',()=>{hbOpen[d.dataset.ph]=d.open}));
 }
@@ -881,7 +883,7 @@ $('#bkBtn').onclick=()=>{
 };
 
 /* ---------- routing ---------- */
-const VIEWS={home:vHome,calendar:()=>{vYear();vRotations()},handbook:()=>{vHandbook();vAssess()},log:()=>{vLog();vAnalytics()},casebook:vCases,conditions:vKC,leave:vLeave};
+const VIEWS={home:vHome,calendar:()=>{vYear();vRotations()},handbook:()=>{vHandbook();vAssess()},log:()=>{if(!vTargets.set){$('#anTg').value=String(set().phase||'1');vTargets.set=1}vLog();vTargets();vAnalytics()},casebook:vCases,conditions:vKC,leave:vLeave};
 const ALIAS={milestones:'calendar',rotations:'calendar',assessments:'handbook',analytics:'log'};
 let curV='home';
 function render(){try{VIEWS[curV]()}catch(e){console.error(e)}}
@@ -890,7 +892,7 @@ function route(){let h=location.hash.slice(1);const sub=ALIAS[h];if(sub)h=sub;cu
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+curV));
   render();}
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-['#caseReg','#rqCat','#rqSt','#logMonth','#caseMod','#asType','#kcReg','#kcStage','#anPer',].forEach(s=>$(s).addEventListener('change',render));
+['#anTg','#caseReg','#rqCat','#rqSt','#logMonth','#caseMod','#asType','#kcReg','#kcStage','#anPer',].forEach(s=>$(s).addEventListener('change',render));
 ['#caseQ','#kcQ'].forEach(s=>$(s).addEventListener('input',render));
 route();
 if(window.claude&&claude.use)connect().catch(()=>{});
