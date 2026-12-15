@@ -274,13 +274,19 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 
 
 <style>
-.bal{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:16px}
+.bal{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));margin-bottom:16px}
 .bal .card b{font-size:40px;font-weight:800;line-height:1;display:block}
 </style>
 <section class="view" id="v-leave">
-  <div class="bar"><h2>Leave Tracker</h2><button type="button" id="balBtn">Set balances</button><button type="button" data-add="leave" class="pri">Add leave taken</button></div>
+  <div class="bar"><h2>Leave</h2></div>
+  <form class="card qlog" id="lvForm" style="margin-bottom:16px">
+    <label>Type<select name="type"><option>Annual</option><option>MEL</option><option>Sick</option><option>Other</option></select></label>
+    <label>Days taken<input type="number" name="days" min="0.5" step="0.5" value="1" required></label>
+    <label>Date<input type="date" name="start" required></label>
+    <label>Note (optional)<input name="note"></label>
+    <div class="row" style="grid-column:1/-1"><button class="pri" type="submit">Add leave</button><span class="small muted" id="lvMsg"></span></div>
+  </form>
   <div class="bal" id="balCards"></div>
-  <div class="card" id="lvRules" style="margin-bottom:16px"></div>
   <div class="card" id="lvList"></div>
 </section>
 
@@ -337,7 +343,7 @@ assess:[['title','Title'],['type','Type','select',['Reporting assessment','Perfo
 kc:[['title','Condition (short name)'],['full','Official wording','area'],['region','Region','select',REGIONS],['stage','Study stage','select',['Not started','First pass','Practised','Secure']],['conf','Confidence 0–5','number'],['formal','Formal result'],['oncall','On-call cleared','check'],['note','Case / practice notes','area']],
 units:[['title','Unit'],['section','Section'],['cat','Category','select',['1','2','3']],['stage','Stage','select',STAGES],['weak','Weak area','check'],['note','Note','area']],
 errors:[['date','Date','date'],['unit','Unit / topic'],['error','What I got wrong','area'],['fix','Correct fact / fix','area']],
-leave:[['type','Type','select',['Annual','MEL','Sick','Other']],['start','Start','date'],['end','End','date'],['days','Days','number'],['note','Note']],
+leave:[['type','Type','select',['Annual','MEL','Sick','Other']],['days','Days taken','number'],['start','Date','date'],['note','Note']],
 settings:[['trainingStart','Training commencement','date'],['phase','Current phase','select',['1','2','3']],['fte','Current FTE','number'],['annual','Annual leave per training year (days)','number'],['mel','MEL per training year (days)','number'],['sick','Sick leave per training year (days)','number']]
 };
 const NAMES={countdowns:'countdown',milestones:'date',rotations:'rotation',reqs:'requirement',log:'log entry',cases:'case',assess:'assessment',kc:'condition',units:'unit',errors:'error',leave:'leave',settings:'settings',hb:'handbook item'};
@@ -625,18 +631,17 @@ function vAnatomy(){
   $('#errList').innerHTML=er.length?`<div class="list">${er.map(x=>`<div><span class="grow"><b>${esc(x.unit||'')}</b> <span class="small muted">${esc(fmtS(x.date))}</span><br><span class="small">${esc(x.error||'')}</span>${x.fix?`<br><span class="small" style="color:var(--ok)">${esc(x.fix)}</span>`:''}</span><button type="button" class="ico ghost" data-edit="errors|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<p class="empty">No errors logged.</p>';
 }
 document.addEventListener('change',e=>{const s=e.target.closest('[data-stg]');if(!s)return;const it=S.units.find(x=>x.id===s.dataset.stg);if(it)put('units',Object.assign({},it,{stage:s.value}))});
-function vLeave(){  const s=set(),st=pd(s.trainingStart)||new Date(2027,1,1),nw=new Date();
+function vLeave(){
+  const st=pd(set().trainingStart)||new Date(2027,1,1),nw=new Date();
   let k=(nw.getFullYear()-st.getFullYear())-((nw.getMonth()<st.getMonth()||(nw.getMonth()===st.getMonth()&&nw.getDate()<st.getDate()))?1:0);k=Math.max(0,k);
   const ty0=ymd(new Date(st.getFullYear()+k,st.getMonth(),st.getDate())),ty1=ymd(new Date(st.getFullYear()+k+1,st.getMonth(),st.getDate()-1));
   const tk=t=>S.leave.filter(x=>x.type===t&&(x.start||'')>=ty0&&(x.start||'')<=ty1).reduce((a,x)=>a+num(x.days),0);
-  $('#balCards').innerHTML=[['Annual','annual','p5'],['MEL','mel','p2'],['Sick','sick','p6']].map(([n,k,p])=>{const b=s[k],t=tk(n);return `<div class="card" style="background:var(--${p});border-color:transparent"><span class="small">${n} leave remaining</span><b>${b===''||b==null?'—':num(b)-t}</b><span class="small">${t} taken${b===''||b==null?' · set balance':' of '+esc(b)} this training year</span></div>`}).join('');
-  const last=S.leave.filter(x=>(x.start||'')>=ty0&&(x.start||'')<=ty1).reduce((a,x)=>a+num(x.days),0),longest=Math.max(0,...S.leave.map(x=>x.start&&x.end?Math.round((pd(x.end)-pd(x.start))/864e5)+1:0));
-  const wk=last/5,lw=longest/7;
-  $('#lvRules').innerHTML=`<p class="small muted" style="margin:0 0 10px">Training year ${esc(fmt(ty0))} – ${esc(fmt(ty1))}. Balances reset each year on ${esc(fmtS(ty0))}.</p><h3>Handbook leave rules</h3><div class="hb"><span>Leave this training year</span><div class="t"><b style="width:${Math.min(100,wk/10*100)}%;background:${wk>=8?'var(--warn)':'var(--navy)'}"></b></div><span class="v">${wk.toFixed(1)} wk</span></div><div class="hb"><span>Longest single block</span><div class="t"><b style="width:${Math.min(100,lw/6*100)}%;background:${lw>=5?'var(--warn)':'var(--navy)'}"></b></div><span class="v">${lw.toFixed(1)} wk</span></div><p class="note">More than 10 weeks of leave (not in one block) in a 12-month training year may not count as accredited time. One block over 6 weeks counts as interrupted training. Talk to your DoT before either.</p>`;
+  $('#balCards').innerHTML=[['Annual','p5'],['MEL','p2'],['Sick','p6'],['Other','p4']].map(([n,p])=>`<div class="card" style="background:var(--${p});border-color:transparent"><span class="small">${n} leave taken</span><b>${tk(n)}</b><span class="small">days this training year</span></div>`).join('');
   const r=[...S.leave].sort((a,b)=>String(b.start).localeCompare(String(a.start)));
-  $('#lvList').innerHTML=r.length?`<table class="stack"><thead><tr><th>Type</th><th>Dates</th><th class="n">Days</th><th>Note</th><th></th></tr></thead><tbody>${r.map(x=>`<tr><td>${esc(x.type)}</td><td>${esc(fmtS(x.start))}${x.end&&x.end!==x.start?' – '+esc(fmt(x.end)):' '+esc(String(x.start||'').slice(0,4))}</td><td class="n">${esc(x.days)}</td><td>${esc(x.note)}</td><td><button type="button" class="ico ghost" data-edit="leave|${esc(x.id)}">Edit</button></td></tr>`).join('')}</tbody></table>`:'<p class="empty">No leave taken yet.</p>';
+  $('#lvList').innerHTML=r.length?`<div class="list">${r.map(x=>`<div><b style="min-width:3.5em">${esc(x.days)} d</b><span class="grow">${esc(x.type||'')} · ${esc(fmt(x.start))}${x.note?' · '+esc(x.note):''}</span><button type="button" class="ico ghost" data-edit="leave|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<p class="empty">No leave logged yet.</p>';
 }
-$('#balBtn').onclick=()=>edit('settings',set(),null,['annual','mel','sick']);
+const lf=$('#lvForm');lf.elements.start.value=today();
+lf.onsubmit=e=>{e.preventDefault();const f=lf.elements;put('leave',{type:f.type.value,days:Number(f.days.value)||1,start:f.start.value,end:f.start.value,note:f.note.value.trim()});f.days.value=1;f.note.value='';$('#lvMsg').textContent='Added.'};
 
 
 /* ---------- handbook ---------- */
