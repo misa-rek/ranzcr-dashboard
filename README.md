@@ -8,7 +8,7 @@ A personal training dashboard for the RANZCR Clinical Radiology Training Program
 - **Important dates:** exams, application windows, results and training deadlines
 - **Rotations:** Year 1 calendar and training time
 - **Handbook:** a simplified, phase-by-phase checklist of the RANZCR Clinical Radiology Training Program Handbook (v2.6, August 2026), with six-monthly counters and progress counted from the clinical log
-- **Clinical log, Casebook, Assessments, Key Conditions, Analytics, Anatomy, Leave Tracker**
+- **Clinical log, Casebook, Assessments, Key Conditions, Leave**
 
 ## Data
 

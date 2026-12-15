@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RANZCR dashboard</title>
-<meta name="claude:search" content="A private training dashboard for a clinical radiology registrar. Pastel countdown cards on a navy panel, a training-year calendar with rotations and important dates, a phase-by-phase training handbook checklist with progress bars and six-monthly counters, a quick clinical exposure log, casebook, assessments, key conditions, analytics charts, an anatomy syllabus tracker and a leave tracker. Works like a personal training logbook or portfolio companion.">
+<meta name="claude:search" content="A private training dashboard for a clinical radiology registrar. Pastel countdown cards on a navy panel, a training-year calendar with rotations and important dates, a phase-by-phase training handbook checklist with progress bars and six-monthly counters, a quick clinical exposure log, casebook, assessments, key conditions, analytics charts, a leave tracker. Works like a personal training logbook or portfolio companion.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -64,7 +64,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
     <button id="bkBtn" type="button">Backup data</button>
   </div>
   <nav id="nav">
-    <a href="#home">Home</a><a href="#calendar">Calendar</a><a href="#handbook">Handbook</a><a href="#log">Log</a><a href="#casebook">Cases</a><a href="#conditions">Key Conditions</a><a href="#anatomy">Anatomy</a><a href="#leave">Leave</a>
+    <a href="#home">Home</a><a href="#calendar">Calendar</a><a href="#handbook">Handbook</a><a href="#log">Log</a><a href="#casebook">Cases</a><a href="#conditions">Key Conditions</a><a href="#leave">Leave</a>
   </nav>
 </header>
 
@@ -271,15 +271,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .secs{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));margin-bottom:14px}
 .stg{width:auto;padding:5px 8px;font-size:14px}
 </style>
-<section class="view" id="v-anatomy">
-  <div class="bar"><h2>Anatomy</h2><span class="muted small" id="anaSum"></span><button type="button" id="bulkBtn">Add units</button></div>
-  <p class="note" style="margin-top:-6px">Your spreadsheet and Anki stay the main record. This is the quick view.</p>
-  <div class="secs" id="anaSecs"></div>
-  <div class="filters"><select id="anaSec" aria-label="Section"><option value="">All sections</option></select><select id="anaCat" aria-label="Category"><option value="">Category 1–3</option><option value="12">Category 1–2</option><option>1</option><option>2</option><option>3</option></select><select id="anaStg" aria-label="Stage"><option value="">Any stage</option></select><label class="tick"><input type="checkbox" id="anaWeak"> Weak only</label></div>
-  <div class="card" id="anaList"></div>
-  <div class="bar" style="margin-top:22px"><h2>Error log</h2><button type="button" data-add="errors">Add</button></div>
-  <div class="card" id="errList"></div>
-</section>
+
 
 <style>
 .bal{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-bottom:16px}
@@ -839,12 +831,6 @@ $('#kcBulk').onclick=()=>{mod.innerHTML=`<h2>Paste Key Conditions</h2><p class="
   $('#kcGo').onclick=async()=>{const have=new Set(S.kc.map(x=>T(x).toLowerCase()));const ls=$('#kcT').value.split('\n').map(l=>l.split('|').map(x=>x.trim())).filter(a=>a.length>1&&a[1]&&!have.has(a[1].toLowerCase()));
     for(const [region,title] of ls)await put('kc',{region,title,stage:'Not started',conf:0,oncall:false},true);close();render();toast(ls.length+' added')}};
 
-/* ---------- bulk units ---------- */
-$('#bulkBtn').onclick=()=>{mod.innerHTML=`<h2>Add units</h2><p class="small muted">One per line: <b>Section | Unit | Category</b>. Category is optional. Example: Thorax | Mediastinum | 1</p><textarea rows="10" id="bulkT"></textarea><div class="row"><button class="pri" type="button" id="bulkGo">Add</button><button type="button" class="ghost" data-x>Cancel</button></div><button type="button" class="ghost" id="oneU" style="justify-self:start">Add a single unit instead</button>`;ov.classList.add('on');
-  mod.querySelector('[data-x]').onclick=close;$('#oneU').onclick=()=>edit('units');
-  $('#bulkGo').onclick=async()=>{const ls=$('#bulkT').value.split('\n').map(l=>l.split('|').map(s=>s.trim())).filter(a=>a.length>1&&a[1]);
-    for(const [section,title,cat] of ls)await put('units',{section,title,cat:cat||'',stage:'Not started',weak:false},true);close();render();toast(ls.length+' units added')}};
-
 /* ---------- backup: export / import ---------- */
 const BAD=/^(nhi|patient|initials|accession|acc_?no|mrn|dob|date_?of_?birth|address|surname|firstname)/i;
 const MAP=[['countdowns',/countdown/i],['milestones',/milestone|timeline/i],['errors',/error/i],['kc',/key.?cond|keycond|\bkc\b|conditions?/i],['units',/anatom|unit|syllab/i],['log',/clinical|\blog|activit|exposure|entries/i],['cases',/case/i],['rotations',/rotation|calendar|block|attachment/i],['reqs',/requirement|reqs?\b|target/i],['assess',/assess|wba|feedback|review|cat/i],['leave',/leave/i]];
@@ -890,7 +876,7 @@ $('#bkBtn').onclick=()=>{
 };
 
 /* ---------- routing ---------- */
-const VIEWS={home:vHome,calendar:()=>{vYear();vRotations()},handbook:()=>{vHandbook();vAssess()},log:()=>{vLog();vAnalytics()},casebook:vCases,conditions:vKC,anatomy:vAnatomy,leave:vLeave};
+const VIEWS={home:vHome,calendar:()=>{vYear();vRotations()},handbook:()=>{vHandbook();vAssess()},log:()=>{vLog();vAnalytics()},casebook:vCases,conditions:vKC,leave:vLeave};
 const ALIAS={milestones:'calendar',rotations:'calendar',assessments:'handbook',analytics:'log'};
 let curV='home';
 function render(){try{VIEWS[curV]()}catch(e){console.error(e)}}
@@ -899,7 +885,7 @@ function route(){let h=location.hash.slice(1);const sub=ALIAS[h];if(sub)h=sub;cu
   document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+curV));
   render();}
 window.addEventListener('hashchange',()=>{route();scrollTo(0,0)});
-['#caseReg','#rqCat','#rqSt','#logMonth','#caseMod','#asType','#kcReg','#kcStage','#anPer','#anaSec','#anaCat','#anaStg','#anaWeak'].forEach(s=>$(s).addEventListener('change',render));
+['#caseReg','#rqCat','#rqSt','#logMonth','#caseMod','#asType','#kcReg','#kcStage','#anPer',].forEach(s=>$(s).addEventListener('change',render));
 ['#caseQ','#kcQ'].forEach(s=>$(s).addEventListener('input',render));
 route();
 if(window.claude&&claude.use)connect().catch(()=>{});
