@@ -290,33 +290,27 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
   <div class="bal" id="balCards"></div>
   <div class="card" id="lvList"></div>
   <div class="card ent" style="margin-top:16px">
-    <div class="bar" style="margin-bottom:6px"><h3 style="flex:1">Suggested MEL plan</h3><span class="small muted">2 weeks before each exam · 10 of 12 weeks</span></div>
-    <table class="stack"><thead><tr><th>Year</th><th>Exam</th><th>MEL block</th><th>Apply by</th><th>Used</th></tr></thead><tbody>
-    <tr><td>Year 1</td><td><b>Anatomy</b> · Thu 8 Apr 2027</td><td>Wed 24 Mar – Thu 8 Apr</td><td><b>24 Dec 2026</b></td><td>2 wk</td></tr>
-    <tr><td>Year 1</td><td><b>Physics (AIT)</b> · Fri 8 Oct 2027</td><td>Mon 27 Sep – Fri 8 Oct</td><td>27 Jun 2027</td><td>4 wk</td></tr>
-    <tr><td>Year 2</td><td><b>Pathology</b> · Jul 2028 (date TBC)</td><td>2 weeks before</td><td>3 months before</td><td>6 wk</td></tr>
-    <tr><td>Year 3</td><td><b>MCQ + Case Reporting</b> · Jul 2029 (TBC)</td><td>2 weeks before</td><td>3 months before</td><td>8 wk</td></tr>
-    <tr><td>Year 3</td><td><b>OSCER</b> · Nov 2029, or Jun 2030</td><td>2 weeks before</td><td>3 months before</td><td>10 wk</td></tr>
-    <tr><td>Reserve</td><td><b>Keep 2 weeks spare</b></td><td>Until the OSCER is passed</td><td></td><td>12 wk</td></tr>
-    </tbody></table>
+    <div class="bar" style="margin-bottom:6px"><h3 style="flex:1">Suggested MEL plan</h3><span class="small muted">2 weeks off before each exam · change any exam date</span></div>
+    <div class="bal" id="melTiles" style="margin:6px 0 12px"></div>
+    <table class="stack"><thead><tr><th>Year</th><th>Exam date</th><th>2 weeks off</th><th>MEL days</th><th>Apply by</th><th>Total</th></tr></thead><tbody id="melRows"></tbody></table>
     <h3 style="margin:16px 0 6px">How to use it</h3>
     <ul class="small" style="margin:0;padding-left:18px;line-height:1.7">
-      <li><b>Apply early:</b> RDA needs 3 months' notice, so Anatomy MEL needs applying for by 24 Dec 2026.</li>
-      <li><b>Easter helps:</b> Good Friday and Easter Monday fall in the Anatomy block, so you get 16 days off for 10 MEL days.</li>
+      <li><b>Only working days count:</b> weekends and public holidays inside the 2 weeks don't use MEL.</li>
+      <li><b>Apply early:</b> RDA needs 3 months' notice, so apply by the date shown for each block.</li>
       <li><b>Why these exams then:</b> Pathology needs 12 months FTE, MCQ + Case Reporting 24 months, by applications closing.</li>
-      <li><b>If you fail one:</b> resit at the next sitting and use the reserve 2 weeks; Anatomy's resit is the week of AIT.</li>
+      <li><b>Keep the leftover:</b> hold it until the OSCER is passed, in case you need to resit something.</li>
+      <li><b>If you fail one:</b> resit at the next sitting; Anatomy's October resit is the day before AIT.</li>
       <li><b>Conferences:</b> use RDA conference leave (8 days a year, 12 months after passing Phase 1), not MEL.</li>
-      <li><b>Spare at the end:</b> if the reserve isn't needed, use it for an OSCER prep course before you finish.</li>
-      <li><b>Check your balance:</b> the RDA 12 weeks include MEL used before training, so you may have less.</li>
+      <li><b>Spare at the end:</b> if the leftover isn't needed, use it for an OSCER prep course before you finish.</li>
     </ul>
     <h3 style="margin:16px 0 6px">Handbook rules to keep in mind</h3>
     <ul class="small" style="margin:0;padding-left:18px;line-height:1.7">
       <li><b>10-week cap:</b> over 10 weeks' leave in a training year may not count (sick and parental leave excluded).</li>
-      <li><b>Years 1 and 3 hit the cap:</b> 6 weeks annual leave + 4 weeks MEL = 10 weeks, so avoid extra leave then.</li>
+      <li><b>Mind the cap:</b> 6 weeks' annual leave plus two exam blocks in one year comes close to 10 weeks.</li>
       <li><b>No long blocks:</b> more than 6 weeks in a row counts as interrupted training, so don't join MEL to long holidays.</li>
       <li><b>Phase 1 limit:</b> both Phase 1 exams must be passed within 24 months, with up to 4 attempts each.</li>
     </ul>
-    <p class="note" style="margin:10px 0 0">2027 dates from the RANZCR exam schedule. 2028–29 dates aren't out yet. A suggestion only: agree it with your DoT.</p>
+    <p class="note" style="margin:10px 0 0">National public holidays only (not regional anniversary days). 2028–29 dates are estimates until RANZCR publishes them.</p>
   </div>
   <div class="card ent" style="margin-top:16px">
     <div class="bar" style="margin-bottom:6px"><h3 style="flex:1">Your RDA entitlements</h3><span class="small muted">Training registrar, full time</span></div>
@@ -497,6 +491,20 @@ document.addEventListener('click',e=>{
   const ed=e.target.closest('[data-edit]');if(ed){const [k,id]=ed.dataset.edit.split('|');edit(k,S[k].find(x=>x.id===id));return}
   const tg=e.target.closest('[data-tog]');if(tg){const [k,id,f]=tg.dataset.tog.split('|');const it=S[k].find(x=>x.id===id);if(it){put(k,Object.assign({},it,{[f]:tg.checked}))}return}
 });
+const MATARIKI={2025:'06-20',2026:'07-10',2027:'06-25',2028:'07-14',2029:'07-06',2030:'06-21',2031:'07-11',2032:'07-02'};
+const _hol={};
+function nzHol(y){if(_hol[y])return _hol[y];const s=new Set(),D=(m,d)=>new Date(y,m,d),add=d=>s.add(ymd(d));
+  const mon=d=>{const w=d.getDay();if(w===6)d.setDate(d.getDate()+2);else if(w===0)d.setDate(d.getDate()+1);return d};
+  const pair=(m,d)=>{const a=D(m,d),b=D(m,d+1),wa=a.getDay();if(wa===6){add(D(m,d+2));add(D(m,d+3))}else if(wa===5){add(a);add(D(m,d+3))}else if(wa===0){add(D(m,d+1));add(D(m,d+2))}else{add(a);add(b)}};
+  pair(0,1);pair(11,25);add(mon(D(1,6)));add(mon(D(3,25)));
+  const g=y%19,c=Math.floor(y/100),hh=(c-Math.floor(c/4)-Math.floor((8*c+13)/25)+19*g+15)%30,i=hh-Math.floor(hh/28)*(1-Math.floor(29/(hh+1))*Math.floor((21-g)/11)),j=(y+Math.floor(y/4)+i+2-c+Math.floor(c/4))%7,l=i-j,em=3+Math.floor((l+40)/44),ed=l+28-31*Math.floor(em/4);
+  add(new Date(y,em-1,ed-2));add(new Date(y,em-1,ed+1));
+  const nth=(m,n)=>{const d=D(m,1);while(d.getDay()!==1)d.setDate(d.getDate()+1);d.setDate(d.getDate()+7*(n-1));return d};
+  add(nth(5,1));add(nth(9,4));if(MATARIKI[y])s.add(y+'-'+MATARIKI[y]);
+  return _hol[y]=s}
+const isWork=d=>{const w=d.getDay();return w>0&&w<6&&!nzHol(d.getFullYear()).has(ymd(d))};
+function workN(a,b){let d=pd(a),e=pd(b),n=0;if(!d||!e)return 0;while(d<=e){if(isWork(d))n++;d.setDate(d.getDate()+1)}return n}
+function addWork(a,n){const d=pd(a);if(!d)return a;let k=0;while(true){if(isWork(d)){k++;if(k>=n)break}d.setDate(d.getDate()+1);if(k===0&&n<=0)break}return ymd(d)}
 function workdays(a,b){let d=pd(a),e=pd(b),n=0;if(!d||!e)return 0;while(d<=e){const w=d.getDay();if(w&&w<6)n++;d.setDate(d.getDate()+1)}return n}
 
 /* ---------- views ---------- */
@@ -690,10 +698,28 @@ function vLeave(){
   const tk=t=>S.leave.filter(x=>x.type===t&&(x.start||'')>=ty0&&(x.start||'')<=ty1).reduce((a,x)=>a+num(x.days),0);
   $('#balCards').innerHTML=[['Annual','p5'],['MEL','p2'],['Sick','p6'],['Other','p4']].map(([n,p])=>`<div class="card" style="background:var(--${p});border-color:transparent"><span class="small">${n} leave taken</span><b>${tk(n)}</b><span class="small">days this training year</span></div>`).join('');
   const r=[...S.leave].sort((a,b)=>String(b.start).localeCompare(String(a.start)));
-  $('#lvList').innerHTML=r.length?`<div class="list">${r.map(x=>`<div><b style="min-width:3.5em">${esc(x.days)} d</b><span class="grow">${esc(x.type||'')} · ${esc(fmt(x.start))}${x.note?' · '+esc(x.note):''}</span><button type="button" class="ico ghost" data-edit="leave|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<p class="empty">No leave logged yet.</p>';
+  $('#lvList').innerHTML=r.length?`<div class="list">${r.map(x=>`<div><b style="min-width:3.5em">${esc(x.days)} d</b><span class="grow">${esc(x.type||'')} · ${num(x.days)>1?esc(fmtS(x.start))+' – '+esc(fmt(addWork(x.start,Math.ceil(num(x.days))))):esc(fmt(x.start))}${x.note?' · '+esc(x.note):''}</span><button type="button" class="ico ghost" data-edit="leave|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<p class="empty">No leave logged yet.</p>';
+  vMel();
 }
+const MELX=[['ana','Anatomy','2027-04-08',/^anatomy exam$/i],['ait','Physics (AIT)','2027-10-08',/^physics.*exam$/i],['path','Pathology','2028-07-13'],['crw','MCQ + Case Reporting','2029-07-13'],['osc','OSCER','2029-11-05']];
+function vMel(){
+  const s=set(),mp=s.mel||{},st=pd(s.trainingStart)||new Date(2027,1,1),TOT=60;
+  const tyOf=d=>{const x=pd(d);let k=x.getFullYear()-st.getFullYear();if(x.getMonth()<st.getMonth())k--;return k+1};
+  let run=0;const per={};
+  const rows=MELX.map(([k,n,def,re])=>{const ms=re&&S.milestones.find(m=>re.test(T(m).trim()));const ex=mp[k]||(ms&&ms.date)||def;
+    const d0=pd(ex);d0.setDate(d0.getDate()-13);const b0=ymd(d0),md=workN(b0,ex);run+=md;const y=tyOf(ex);per[y]=(per[y]||0)+md;
+    const ap=pd(b0);ap.setMonth(ap.getMonth()-3);
+    return `<tr><td>Year ${y}</td><td><b>${esc(n)}</b> <input type="date" data-mel="${k}" value="${esc(ex)}" style="width:auto;min-height:34px;padding:2px 6px;margin-left:6px"></td><td>${esc(fmtS(b0))} – ${esc(fmtS(ex))}</td><td>${md} days</td><td>${esc(fmt(ymd(ap)))}</td><td>${run} days</td></tr>`}).join('');
+  const taken=S.leave.filter(x=>x.type==='MEL'&&(x.start||'')>=ymd(st)).reduce((a,x)=>a+num(x.days),0),over=Object.entries(per).filter(([y,v])=>v>30);
+  $('#melRows').innerHTML=rows+`<tr><td></td><td><b>Left over</b></td><td>Keep until the OSCER is passed</td><td>${TOT-run} days</td><td></td><td>${TOT} days</td></tr>`;
+  $('#melTiles').innerHTML=`<div class="card" style="background:var(--p2);border-color:transparent"><span class="small">MEL for training</span><b>${TOT}</b><span class="small">working days (12 weeks)</span></div>
+   <div class="card" style="background:var(--p5);border-color:transparent"><span class="small">Planned for exams</span><b>${run}</b><span class="small">days in the plan below</span></div>
+   <div class="card" style="background:var(--p6);border-color:transparent"><span class="small">Taken so far</span><b>${taken}</b><span class="small">MEL days you've logged</span></div>
+   <div class="card" style="background:var(--p4);border-color:transparent"><span class="small">Left after the plan</span><b>${TOT-run}</b><span class="small">${over.length?'Over 6 weeks in Year '+over.map(o=>o[0]).join(', '):'days spare'}</span></div>`;
+}
+document.addEventListener('change',e=>{const i=e.target.closest('[data-mel]');if(!i||!i.value)return;const s=Object.assign({},set());s.mel=Object.assign({},s.mel||{},{[i.dataset.mel]:i.value});put('settings',s)});
 const lf=$('#lvForm');lf.elements.start.value=today();
-lf.onsubmit=e=>{e.preventDefault();const f=lf.elements;put('leave',{type:f.type.value,days:Number(f.days.value)||1,start:f.start.value,end:f.start.value,note:f.note.value.trim()});f.days.value=1;f.note.value='';$('#lvMsg').textContent='Added.'};
+lf.onsubmit=e=>{e.preventDefault();const f=lf.elements;put('leave',{type:f.type.value,days:Number(f.days.value)||1,start:f.start.value,end:addWork(f.start.value,Math.ceil(Number(f.days.value)||1)),note:f.note.value.trim()});f.days.value=1;f.note.value='';$('#lvMsg').textContent='Added.'};
 
 
 /* ---------- handbook ---------- */
