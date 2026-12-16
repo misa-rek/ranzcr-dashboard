@@ -157,6 +157,10 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .phb h3{margin:18px 0 2px;font-size:14px;color:var(--mute);font-weight:700}
 .hi{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line);flex-wrap:wrap}
 .phb h3+.hi{border-top:0}
+.grp{border:1px solid var(--line);border-left:5px solid;border-radius:0 12px 12px 0;padding:10px 14px 4px;margin-top:14px;background:var(--card)}
+.grp .gh{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:15px;padding-bottom:4px}
+.grp .gh span+span{font-weight:500;color:var(--mute);font-size:14px;flex:none}
+.grp .gh+.hi{border-top:0}
 .hi>input{margin-top:2px}
 .hi .grow b{display:block}
 .hi .d{font-size:14px;color:var(--mute);display:block}
@@ -771,11 +775,14 @@ function vHandbook(){
   const per=curPer();
   $('#hbSixT').textContent=per?'This six months: '+per:'This six months';
   $('#hbSix').innerHTML=HB.filter(it=>it.six).map(it=>{const n=sixN(it.id,per);return `<div><b>${esc(it.t)}</b><div class="small muted">${esc(it.d)}</div><div class="cnt"><b style="color:${n>=it.tg?'var(--ok)':'inherit'}">${n} / ${it.tg}</b><button type="button" data-six="${it.id}|-1" aria-label="One less">−</button><button type="button" data-six="${it.id}|1" aria-label="One more">+</button></div></div>`}).join('');
+  const GCOL={[G1]:'#7F77DD',[GA]:'#D4537E',[GW]:'#378ADD',[GE]:'#BA7517',[GR]:'#1D9E75',[GM]:'#D85A30',[GX]:'#993556',[GS]:'#0F6E56',[GP]:'#5E5E5E'};
   $('#hbPhases').innerHTML=[1,2,3].map(n=>{
     const items=HB.filter(it=>it.ph===n),core=items.filter(it=>!it.rec),dn=core.filter(hbDone).length;
     const open=hbOpen[n]!=null?hbOpen[n]:n===ph;let g='',h='';
-    for(const it of items){if(it.g===GE)continue;if(it.g!==g){g=it.g;h+=`<h3>${esc(g)}</h3>`}h+=hbRow(it)}
-    const ge=items.filter(it=>it.g===GE);if(ge.length){const met=ge.filter(hbDone).length;h+=`<h3>${GE}</h3><div class="hi"><span class="grow small">${met} of ${ge.length} ${ge[0].rec?'recommended':'required'} targets met. Counters are in the <a href="#log">Log tab →</a></span></div>`}
+    const gs=[];for(const it of items){let e=gs.find(x=>x[0]===it.g);if(!e)gs.push(e=[it.g,[]]);e[1].push(it)}
+    h=gs.map(([gn,its],gi)=>{const c=GCOL[gn]||'#878787';
+      if(gn===GE){const met=its.filter(hbDone).length;return `<div class="grp" style="border-left-color:${c}"><div class="gh"><span>${esc(gn)}</span><span>${met} of ${its.length} met</span></div><div class="hi"><span class="grow small">${its[0].rec?'Recommended':'Required'} targets. Counters are in the <a href="#log">Log tab →</a></span></div></div>`}
+      return `<div class="grp" style="border-left-color:${c}"><div class="gh"><span>${esc(gn)}</span><span>${its.filter(hbDone).length} of ${its.length}</span></div>${its.map(hbRow).join('')}</div>`}).join('');
     return `<details class="ph" data-ph="${n}" ${open?'open':''}><summary><h2>${PHN[n][0]}</h2><span class="small muted">${PHN[n][1]}</span><span class="chip ${dn===core.length?'ok':''}">${dn} of ${core.length} done</span></summary><div class="phb">${h}</div></details>`}).join('');
   document.querySelectorAll('.ph').forEach(d=>d.addEventListener('toggle',()=>{hbOpen[d.dataset.ph]=d.open}));
 }
