@@ -79,6 +79,12 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .cd b{display:block;font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
 .cd span{display:block;font-weight:600;margin-top:6px;font-size:15px;letter-spacing:-.01em}.cd small{opacity:.75}
 .glance{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:14px;margin-top:16px}
+.glance .pg b.pgt{display:block;line-height:1.2;font-size:20px;font-weight:800;flex:1}
+.pgr{display:grid;grid-template-columns:minmax(150px,200px) 1fr 44px;align-items:center;gap:12px;font-size:15px;margin:8px 0}
+.pgr>span:last-child{text-align:right}
+.pg .seg{display:flex;gap:4px}.pg .seg i{flex:1;height:14px;border-radius:4px;background:var(--line)}
+.pg .seg i.d,.pg .k.d{background:var(--ok)}.pg .seg i.l,.pg .k.l{background:#e9b949}
+.pg .k{display:inline-block;width:10px;height:10px;border-radius:3px;background:var(--line);margin:0 4px 0 10px;vertical-align:-1px}.pg .k:first-child{margin-left:0}
 .glance .card b{font-size:32px;font-weight:800;display:block;line-height:1.1}
 </style>
 <section class="view" id="v-home">
@@ -461,8 +467,13 @@ function vHome(){
   const next=S.milestones.filter(m=>!m.done&&days(m.date)>=0).sort((a,b)=>a.date.localeCompare(b.date))[0];
   const phn=Number(set().phase||1),pcore=HB.filter(it=>it.ph===phn&&!it.rec),pdn=pcore.filter(hbDone).length;
   const nt=HB.filter(it=>it.ph===phn&&!LINK[it.id]&&!hbDone(it)&&hbDue(it)).sort((a,b)=>hbDue(a).localeCompare(hbDue(b)))[0];
+  const ovdue=it=>!hbDone(it)&&hbDue(it)&&hbDue(it)<today(),ovd=pcore.filter(ovdue).length;
+  const GSH={[G1]:'First 6 months',[GW]:'Assessments',[GM]:'Feedback and review',[GP]:'Feedback and review'};
+  const grp=[];pcore.forEach(it=>{const g=GSH[it.g]||it.g;let e=grp.find(x=>(GSH[x[0]]||x[0])===g);if(!e)grp.push(e=[it.g,[]]);e[1].push(it)});
   $('#glance').innerHTML=`
-   <div class="card"><span class="muted small">Phase ${phn} progress</span><b>${pdn} / ${pcore.length}</b><a href="#handbook" class="small">Handbook →</a></div>`;
+   <div class="card pg"><div class="bar" style="margin-bottom:10px"><b class="pgt">Phase ${phn} · ${pdn} of ${pcore.length} done${ovd?` · ${ovd} overdue`:''}</b><a href="#handbook" class="small">Handbook →</a></div>
+   ${grp.map(([g,its])=>`<div class="pgr"><span>${esc(GSH[g]||g)}</span><div class="seg">${its.map(it=>`<i class="${hbDone(it)?'d':ovdue(it)?'l':''}" title="${esc((SHORT[it.id]||it.t)+(hbDone(it)?' · done':ovdue(it)?' · overdue':hbDue(it)?' · due '+fmt(hbDue(it)):''))}"></i>`).join('')}</div><span class="muted">${its.filter(hbDone).length}/${its.length}</span></div>`).join('')}
+   <div class="small muted" style="margin-top:8px"><span class="k d"></span>Done <span class="k l"></span>Overdue <span class="k"></span>To do</div></div>`;
 }
 let yOff=null;
 function vYear(){
