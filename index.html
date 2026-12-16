@@ -171,8 +171,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 </style>
 <section class="view" id="v-handbook">
   <div class="bar"><h2>Handbook</h2><span class="small muted" id="hbPhase"></span><button type="button" id="hbSet">Settings</button></div>
-  <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
-    <div class="card"><h3>Coming up</h3><div id="hbNext" class="list"></div></div>
+  <div>
     <div class="card"><h3 id="hbSixT">This six months</h3><p class="small muted" style="margin:2px 0 10px">Due every six months, in every phase.</p><div id="hbSix" class="six"></div></div>
   </div>
   <div id="hbPhases"></div>
@@ -783,9 +782,6 @@ function vHandbook(){
   vReqs();
   const ph=Number(set().phase||1);
   $('#hbPhase').textContent=PHN[ph][0]+' · '+PHN[ph][1];
-  const nx=HB.filter(it=>it.ph===ph&&!hbDone(it)&&hbDue(it)).sort((a,b)=>hbDue(a).localeCompare(hbDue(b)));
-  const byD={};nx.forEach(it=>(byD[hbDue(it)]=byD[hbDue(it)]||[]).push(it));
-  $('#hbNext').innerHTML=Object.keys(byD).slice(0,5).map(dt=>{const d=days(dt),its=byD[dt];return `<div><span class="grow"><b>${esc(fmt(dt))}</b><br><span class="small">${its.map(it=>esc(it.t)).join(' · ')}</span></span><span class="chip ${d<0?'due':''}">${d<0?'Overdue':d===0?'Today':d+' days'}</span></div>`}).join('')||'<p class="empty">Nothing dated is outstanding.</p>';
   const per=curPer();
   $('#hbSixT').textContent=per?'This six months: '+per:'This six months';
   $('#hbSix').innerHTML=HB.filter(it=>it.six).map(it=>{const n=sixN(it.id,per);return `<div><b>${esc(it.t)}</b><div class="small muted">${esc(it.d)}</div><div class="cnt"><b style="color:${n>=it.tg?'var(--ok)':'inherit'}">${n} / ${it.tg}</b><button type="button" data-six="${it.id}|-1" aria-label="One less">−</button><button type="button" data-six="${it.id}|1" aria-label="One more">+</button></div></div>`}).join('');
