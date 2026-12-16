@@ -168,7 +168,8 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .hstep{display:inline-flex;gap:6px;margin-left:auto}.hstep button{min-height:36px;width:36px;padding:0;font-size:18px}
 .pgn{display:flex;align-items:center;gap:8px;margin-top:4px}
 .sixd{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:6px}
-.ent td{vertical-align:top;font-size:14px;line-height:1.5}.ent td:first-child{white-space:nowrap;width:1%}
+.ent tr.mtot td{border-top:3px solid var(--ink)}
+.ent td{vertical-align:middle;font-size:14px;line-height:1.5}.ent td:first-child{white-space:nowrap;width:1%}
 .hd{font-size:13px;color:var(--mute);margin-top:4px}.hd summary{cursor:pointer}.hd span{display:inline-block;margin:2px 12px 0 0}
 .hi .pg{flex:0 1 230px;font-size:14px;font-variant-numeric:tabular-nums}
 .chip.rec{background:var(--p3)}.chip.due{background:var(--p1)}.chip.ok{background:var(--p2)}
@@ -292,28 +293,20 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
   <div class="card ent" style="margin-top:16px">
     <div class="bar" style="margin-bottom:6px"><h3 style="flex:1">Suggested MEL plan</h3><span class="small muted">2 weeks off before each exam · change any exam date</span></div>
     <div class="bal" id="melTiles" style="margin:6px 0 12px"></div>
-    <table class="stack"><thead><tr><th>Year</th><th>Exam date</th><th>2 weeks off</th><th>MEL days</th><th>Apply by</th><th>Total</th></tr></thead><tbody id="melRows"></tbody></table>
+    <table class="stack"><thead><tr><th>Year</th><th>Exam</th><th>Date</th><th>2 weeks off</th><th>MEL days</th><th>Apply by</th><th>Total</th></tr></thead><tbody id="melRows"></tbody></table>
     <h3 style="margin:16px 0 6px">How to use it</h3>
     <ul class="small" style="margin:0;padding-left:18px;line-height:1.7">
-      <li><b>Only working days count:</b> weekends and public holidays inside the 2 weeks don't use MEL.</li>
       <li><b>Apply early:</b> RDA needs 3 months' notice, so apply by the date shown for each block.</li>
-      <li><b>Why these exams then:</b> Pathology needs 12 months FTE, MCQ + Case Reporting 24 months, by applications closing.</li>
-      <li><b>Keep the leftover:</b> hold it until the OSCER is passed, in case you need to resit something.</li>
-      <li><b>If you fail one:</b> resit at the next sitting; Anatomy's October resit is the day before AIT.</li>
       <li><b>Conferences:</b> use RDA conference leave (8 days a year, 12 months after passing Phase 1), not MEL.</li>
       <li><b>Spare at the end:</b> if the leftover isn't needed, use it for an OSCER prep course before you finish.</li>
     </ul>
     <h3 style="margin:16px 0 6px">Handbook rules to keep in mind</h3>
     <ul class="small" style="margin:0;padding-left:18px;line-height:1.7">
       <li><b>10-week cap:</b> over 10 weeks' leave in a training year may not count (sick and parental leave excluded).</li>
-      <li><b>Mind the cap:</b> 6 weeks' annual leave plus two exam blocks in one year comes close to 10 weeks.</li>
-      <li><b>No long blocks:</b> more than 6 weeks in a row counts as interrupted training, so don't join MEL to long holidays.</li>
-      <li><b>Phase 1 limit:</b> both Phase 1 exams must be passed within 24 months, with up to 4 attempts each.</li>
     </ul>
-    <p class="note" style="margin:10px 0 0">National public holidays only (not regional anniversary days). 2028–29 dates are estimates until RANZCR publishes them.</p>
   </div>
   <div class="card ent" style="margin-top:16px">
-    <div class="bar" style="margin-bottom:6px"><h3 style="flex:1">Your RDA entitlements</h3><span class="small muted">Training registrar, full time</span></div>
+    <div class="bar" style="margin-bottom:6px"><h3 style="flex:1">Your RDA leave entitlements</h3><span class="small muted">Training registrar, full time</span></div>
     <table><tbody>
     <tr><td><b>Annual leave</b></td><td>30 days (6 weeks) a year. Carry over up to 2 years' worth.</td></tr>
     <tr><td><b>MEL</b></td><td>Up to 6 weeks a year, 12 weeks per programme (incl. MEL used before training). Apply 3 months ahead.</td></tr>
@@ -709,9 +702,9 @@ function vMel(){
   const rows=MELX.map(([k,n,def,re])=>{const ms=re&&S.milestones.find(m=>re.test(T(m).trim()));const ex=mp[k]||(ms&&ms.date)||def;
     const d0=pd(ex);d0.setDate(d0.getDate()-13);const b0=ymd(d0),md=workN(b0,ex);run+=md;const y=tyOf(ex);per[y]=(per[y]||0)+md;
     const ap=pd(b0);ap.setMonth(ap.getMonth()-3);
-    return `<tr><td>Year ${y}</td><td><b>${esc(n)}</b> <input type="date" data-mel="${k}" value="${esc(ex)}" style="width:auto;min-height:34px;padding:2px 6px;margin-left:6px"></td><td>${esc(fmtS(b0))} – ${esc(fmtS(ex))}</td><td>${md} days</td><td>${esc(fmt(ymd(ap)))}</td><td>${run} days</td></tr>`}).join('');
+    return `<tr><td>Year ${y}</td><td><b>${esc(n)}</b></td><td><input type="date" data-mel="${k}" value="${esc(ex)}" aria-label="${esc(n)} date" style="width:auto;min-height:34px;padding:2px 6px"></td><td>${esc(fmtS(b0))} – ${esc(fmtS(ex))}</td><td>${md} days</td><td>${esc(fmt(ymd(ap)))}</td><td>${run} days</td></tr>`}).join('');
   const taken=S.leave.filter(x=>x.type==='MEL'&&(x.start||'')>=ymd(st)).reduce((a,x)=>a+num(x.days),0),over=Object.entries(per).filter(([y,v])=>v>30);
-  $('#melRows').innerHTML=rows+`<tr><td></td><td><b>Left over</b></td><td>Keep until the OSCER is passed</td><td>${TOT-run} days</td><td></td><td>${TOT} days</td></tr>`;
+  $('#melRows').innerHTML=rows+`<tr class="mtot"><td></td><td><b>Left over</b></td><td></td><td>Keep until the OSCER is passed</td><td><b>${TOT-run} days</b></td><td></td><td><b>${TOT} days</b></td></tr>`;
   $('#melTiles').innerHTML=`<div class="card" style="background:var(--p2);border-color:transparent"><span class="small">MEL for training</span><b>${TOT}</b><span class="small">working days (12 weeks)</span></div>
    <div class="card" style="background:var(--p5);border-color:transparent"><span class="small">Planned for exams</span><b>${run}</b><span class="small">days in the plan below</span></div>
    <div class="card" style="background:var(--p6);border-color:transparent"><span class="small">Taken so far</span><b>${taken}</b><span class="small">MEL days you've logged</span></div>
