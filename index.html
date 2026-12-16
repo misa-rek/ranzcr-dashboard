@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#f6f5fb,#12162a);--card:light-dark(#fff,#1b2140);--ink:light-dark(#1d2440,#e9ebf5);--mute:light-dark(#646b86,#a3a9c4);--line:light-dark(#e3e2ee,#2c335a);--navy:light-dark(#1f2a52,#0b1024);--accent:light-dark(#e2557a,#ff8aa8);--ok:light-dark(#2f8a5f,#7fd6a8);--warn:light-dark(#b8661a,#f3b26b);
---p1:light-dark(#fbd6e1,#5a2b3d);--p2:light-dark(#cfeedd,#24503c);--p3:light-dark(#fbeab0,#584a1d);--p4:light-dark(#ddd6f6,#3d3566);--p5:light-dark(#cfe6f7,#21435c);--p6:light-dark(#fbdac6,#5c3622)}
+--p1:light-dark(#fbd6e1,#5a2b3d);--p2:light-dark(#cfeedd,#24503c);--p3:light-dark(#fbeab0,#584a1d);--p4:light-dark(#ddd6f6,#3d3566);--p5:light-dark(#cfe6f7,#21435c);--p6:light-dark(#fbdac6,#5c3622);--p7:light-dark(#c9efef,#1f4c4c);--p8:light-dark(#e3f2c4,#3f4d1f);--p9:light-dark(#f4d4f2,#5a2d57);--p10:light-dark(#ece3d6,#4a4033)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -75,7 +75,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .hero q{font-size:clamp(24px,4vw,40px);font-weight:800;line-height:1.08;quotes:"“" "”";max-width:22ch;display:block}
 .hero .row button{background:#fff;color:#1f2a52;border-color:transparent}
 .cds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px}
-.nxt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;background:var(--p3);color:light-dark(#1d2440,#f3f4fb);border-radius:18px;padding:14px 18px;text-decoration:none}
+.nxt{display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:light-dark(#1d2440,#f3f4fb);border-radius:18px;padding:14px 18px;text-decoration:none}
 .nxt:empty{display:none}.nxt small{font-size:13px;opacity:.8}.nxt b{font-size:18px}.nxt .grow{flex:1}.nxt .dd{font-size:22px;font-weight:800}
 .cd{border-radius:18px;padding:14px;color:light-dark(#1d2440,#f3f4fb)}
 .cd b{display:block;font-size:44px;line-height:1;font-weight:800;font-variant-numeric:tabular-nums}
@@ -462,12 +462,15 @@ function vHome(){
   const seen=new Set(),pool=S.milestones.filter(m=>m.home).concat(S.countdowns.filter(c=>!S.milestones.some(m=>m.date===c.date&&m.home)));
   const cds=pool.filter(c=>days(c.date)!=null&&days(c.date)>=0&&!seen.has(c.date+T(c))&&seen.add(c.date+T(c))).sort((a,b)=>a.date.localeCompare(b.date));
   const cmap={Pink:'p1',Mint:'p2',Butter:'p3',Lavender:'p4',Sky:'p5',Peach:'p6'};
-  $('#cdList').innerHTML=cds.map((c,i)=>{const d=days(c.date);const p=cmap[c.colour]||PASTEL[i%6];
+  const PAL=['p1','p2','p3','p4','p5','p6','p7','p8','p9','p10'],used=new Set(),pc=cds.map(c=>{const w=cmap[c.colour];if(w&&!used.has(w)){used.add(w);return w}return null});
+  const free=()=>{const f=PAL.find(x=>!used.has(x))||PAL[used.size%PAL.length];used.add(f);return f};
+  cds.forEach((c,i)=>{if(!pc[i])pc[i]=free()});const nxC=free();
+  $('#cdList').innerHTML=cds.map((c,i)=>{const d=days(c.date);const p=pc[i];
     return `<div class="cd" style="background:var(--${p})"><b>${d}</b><small>${d===1?'day':'days'}${d>13?' · '+Math.floor(d/7)+' wk':''}</small><span title="${esc(T(c))}">${esc(T(c))}</span><small>${esc(fmt(c.date))}</small></div>`}).join('')||'<p class="small" style="opacity:.8;grid-column:1/-1">No countdowns yet. In Manage dates, tick “Show as a countdown on Home” on any date.</p>';
   const shown=new Set(cds.map(c=>c.date+T(c))),tdy=today();
   const up=S.milestones.filter(m=>!m.done&&m.date>=tdy).map(m=>({t:T(m),date:m.date,type:m.type||''})).concat(hbCal().filter(x=>!x.done&&x.date>=tdy).map(x=>({t:x.t,date:x.date,type:'Handbook'}))).filter(x=>!shown.has(x.date+x.t)).sort((a,b)=>a.date.localeCompare(b.date));
   const nx=up[0],nd=nx?days(nx.date):0;
-  $('#nxt').innerHTML=nx?`<span class="grow"><small>Next deadline</small><br><b>${esc(nx.t)}</b></span><span><small>${esc(fmt(nx.date))}${nx.type?' · '+esc(nx.type):''}</small></span><span class="dd">${nd===0?'Today':nd===1?'Tomorrow':'in '+nd+' days'}</span>`:'';
+  $('#nxt').style.background='var(--'+nxC+')';$('#nxt').innerHTML=nx?`<span class="grow"><small>Next deadline</small><br><b>${esc(nx.t)}</b></span><span><small>${esc(fmt(nx.date))}${nx.type?' · '+esc(nx.type):''}</small></span><span class="dd">${nd===0?'Today':nd===1?'Tomorrow':'in '+nd+' days'}</span>`:'';
   const wk=new Date();wk.setDate(wk.getDate()-6);const w0=ymd(wk);
   const logged=S.log.filter(x=>(x.date||'')>=w0).reduce((s,x)=>s+num(x.count),0);
   const ep=S.assess.filter(x=>x.status!=='Planned'&&!x.ep).length+S.reqs.filter(x=>x.done&&!x.ep).length+HB.filter(it=>!it.rec&&!it.six&&hbDone(it)&&!prog(it.id).ep).length;
