@@ -721,6 +721,8 @@ function vLeave(){
   $('#lvList').innerHTML=r.length?`<div class="list">${r.map(x=>`<div><b style="min-width:3.5em">${esc(x.days)} d</b><span class="grow">${esc(x.type||'')} · ${num(x.days)>1?esc(fmtS(x.start))+' – '+esc(fmt(addWork(x.start,Math.ceil(num(x.days))))):esc(fmt(x.start))}${x.note?' · '+esc(x.note):''}</span><button type="button" class="ico ghost" data-edit="leave|${esc(x.id)}">Edit</button></div>`).join('')}</div>`:'<p class="empty">No leave logged yet.</p>';
   vMel();
 }
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fmtW=(s,y)=>{const d=pd(s);return d?`${WD[d.getDay()]} ${d.getDate()} ${MO[d.getMonth()]}${y?' '+d.getFullYear():''}`:''};
 const MELX=[['ana','Anatomy','2027-04-08',/^anatomy exam$/i],['ait','Physics (AIT)','2027-10-08',/^physics.*exam$/i],['path','Pathology','2028-07-13'],['crw','MCQ + Case Reporting','2029-07-13'],['osc','OSCER','2029-11-05']];
 function vMel(){
   const s=set(),mp=s.mel||{},st=pd(s.trainingStart)||new Date(2027,1,1),TOT=60;
@@ -729,7 +731,7 @@ function vMel(){
   const rows=MELX.map(([k,n,def,re])=>{const ms=re&&S.milestones.find(m=>re.test(T(m).trim()));const ex=mp[k]||(ms&&ms.date)||def;
     const d0=pd(ex);d0.setDate(d0.getDate()-13);const b0=ymd(d0),md=workN(b0,ex);run+=md;const y=tyOf(ex);per[y]=(per[y]||0)+md;
     const ap=pd(b0);ap.setMonth(ap.getMonth()-3);
-    return `<tr><td>Year ${y}</td><td><b>${esc(n)}</b></td><td><input type="date" data-mel="${k}" value="${esc(ex)}" aria-label="${esc(n)} date" style="width:auto;min-height:34px;padding:2px 6px"></td><td>${esc(fmtS(b0))} – ${esc(fmtS(ex))}</td><td>${md} days</td><td>${esc(fmt(ymd(ap)))}</td><td>${run} days</td></tr>`}).join('');
+    return `<tr><td>Year ${y}</td><td><b>${esc(n)}</b></td><td><input type="date" data-mel="${k}" value="${esc(ex)}" aria-label="${esc(n)} date" style="width:auto;min-height:34px;padding:2px 6px"></td><td>${esc(fmtW(b0))} – ${esc(fmtW(ex))}</td><td>${md} days</td><td>${esc(fmt(ymd(ap)))}</td><td>${run} days</td></tr>`}).join('');
   const taken=S.leave.filter(x=>x.type==='MEL'&&(x.start||'')>=ymd(st)).reduce((a,x)=>a+num(x.days),0),over=Object.entries(per).filter(([y,v])=>v>30);
   $('#melRows').innerHTML=rows+`<tr class="mtot"><td></td><td><b>Left over</b></td><td></td><td>Keep until the OSCER is passed</td><td><b>${TOT-run} days</b></td><td></td><td><b>${TOT} days</b></td></tr>`;
   $('#melTiles').innerHTML=`<div class="card" style="background:var(--p2);border-color:transparent"><span class="small">MEL for training</span><b>${TOT}</b><span class="small">working days (12 weeks)</span></div>
