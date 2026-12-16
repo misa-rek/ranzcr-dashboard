@@ -462,9 +462,6 @@ function vHome(){
   const phn=Number(set().phase||1),pcore=HB.filter(it=>it.ph===phn&&!it.rec),pdn=pcore.filter(hbDone).length;
   const nt=HB.filter(it=>it.ph===phn&&!LINK[it.id]&&!hbDone(it)&&hbDue(it)).sort((a,b)=>hbDue(a).localeCompare(hbDue(b)))[0];
   $('#glance').innerHTML=`
-   <div class="card"><span class="muted small">Logged in the last 7 days</span><b>${logged}</b><a href="#log" class="small">Quick log →</a></div>
-   <div class="card"><span class="muted small">Waiting for ePortfolio</span><b>${ep}</b><a href="#assessments" class="small">Assessments →</a></div>
-   <div class="card"><span class="muted small">Next handbook task</span><b style="font-size:22px">${nt?esc(SHORT[nt.id]||nt.t):'All done'}</b><span class="small muted">${nt?esc(fmt(hbDue(nt))):''}</span></div>
    <div class="card"><span class="muted small">Phase ${phn} progress</span><b>${pdn} / ${pcore.length}</b><a href="#handbook" class="small">Handbook →</a></div>`;
 }
 let yOff=null;
