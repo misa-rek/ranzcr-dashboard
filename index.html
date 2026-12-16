@@ -64,7 +64,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
     <button id="bkBtn" type="button">Backup data</button>
   </div>
   <nav id="nav">
-    <a href="#home">Home</a><a href="#calendar">Calendar</a><a href="#handbook">Handbook</a><a href="#log">Log</a><a href="#conditions">Key Conditions</a><a href="#leave">Leave tracker</a>
+    <a href="#home">Home</a><a href="#calendar">Calendar</a><a href="#handbook">Digital handbook</a><a href="#log">Case number log</a><a href="#conditions">Key Conditions</a><a href="#leave">Leave tracker</a>
   </nav>
 </header>
 
@@ -165,7 +165,10 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .hi .grow b{display:block}
 .hi .d{font-size:14px;color:var(--mute);display:block}
 .hi.ok .grow>b{text-decoration:line-through;opacity:.55}
-.hi .pg{flex:0 1 190px;font-size:14px;font-variant-numeric:tabular-nums}
+.hstep{display:inline-flex;gap:6px;margin-left:auto}.hstep button{min-height:36px;width:36px;padding:0;font-size:18px}
+.pgn{display:flex;align-items:center;gap:8px;margin-top:4px}
+.hd{font-size:13px;color:var(--mute);margin-top:4px}.hd summary{cursor:pointer}.hd span{display:inline-block;margin:2px 12px 0 0}
+.hi .pg{flex:0 1 230px;font-size:14px;font-variant-numeric:tabular-nums}
 .chip.rec{background:var(--p3)}.chip.due{background:var(--p1)}.chip.ok{background:var(--p2)}
 .six{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))}
 .six>div{border-radius:14px;padding:12px;background:var(--bg)}
@@ -174,7 +177,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .cnt button{min-height:40px;width:40px;padding:0;font-size:18px}
 </style>
 <section class="view" id="v-handbook">
-  <div class="bar"><h2>Handbook</h2><span class="small muted" id="hbPhase"></span><button type="button" id="hbSet">Settings</button></div>
+  <div class="bar"><h2>Digital handbook</h2><span class="small muted" id="hbPhase"></span><button type="button" id="hbSet">Settings</button></div>
   <div>
     <div class="card"><h3 id="hbSixT">This six months</h3><p class="small muted" style="margin:2px 0 10px">Due every six months, in every phase.</p><div id="hbSix" class="six"></div></div>
   </div>
@@ -189,7 +192,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
     <li>Recognition of prior learning doesn’t cover exams, CATs or work-based assessments.</li>
   </ul></div></details>
 
-  <p class="note">A simplified version of the RANZCR Clinical Radiology Training Program Handbook v2.6 (August 2026), plus the College's 2027 exam dates. Counts come from your Clinical log (primary reporting for case numbers, "Performing" for ultrasound, fluoroscopy and procedures). The ePortfolio and your DoT have the final word. <a href="https://www.ranzcr.com/trainees/clinical-radiology-training-program/learning-outcomes-and-handbook">Open the full handbook</a></p>
+  <p class="note">A simplified version of the RANZCR Clinical Radiology Training Program Handbook v2.6 (August 2026), plus the College's 2027 exam dates. Counts come from your Case number log (primary reporting for case numbers, "Performing" for ultrasound, fluoroscopy and procedures). The ePortfolio and your DoT have the final word. <a href="https://www.ranzcr.com/trainees/clinical-radiology-training-program/learning-outcomes-and-handbook">Open the full handbook</a></p>
 </section>
 
 <style>
@@ -205,7 +208,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .ltiles div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px}.ltiles b{font-size:26px;display:block;line-height:1.1}
 </style>
 <section class="view" id="v-log">
-  <div class="bar"><h2>Clinical log</h2><button type="button" id="csvLog">Export CSV</button></div>
+  <div class="bar"><h2>Case number log</h2><button type="button" id="csvLog">Export CSV</button></div>
   <form class="card qlog" id="qlog">
     <label>Date<input type="date" name="date" required></label>
     <label>Specialty<input name="specialty" list="dlSpec" required></label>
@@ -214,7 +217,7 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
     <label>Age group<select name="age"><option>Adult</option><option>Paediatric</option></select></label>
     <label class="wide">Count<span class="stepper"><button type="button" data-step="-5">−5</button><button type="button" data-step="-1">−</button><input type="number" name="count" min="1" value="1" required aria-label="Count"><button type="button" data-step="1">+</button><button type="button" data-step="5">+5</button></span></label>
     <label style="grid-column:1/-1">Learning point (optional)<input name="point"></label>
-    <div class="row" style="grid-column:1/-1"><button class="pri" type="submit">Add to log</button><span class="small muted" id="qlogMsg">Date and specialty stay filled so you can add several in a row.</span></div>
+    <div class="row" style="grid-column:1/-1"><button class="pri" type="submit">Add</button><span class="small muted" id="qlogMsg">Date and specialty stay filled so you can add several in a row.</span></div>
   </form>
   <p class="note">No patient names, initials, NHI, accession numbers or identifiable details here. Case numbers count Primary reporting (and Reviewing where the handbook allows it); ultrasound, fluoroscopy and procedures count Performing.</p>
   <div class="ltiles" id="logTiles"></div>
@@ -460,7 +463,7 @@ function vHome(){
   const shown=new Set(cds.map(c=>c.date+T(c))),tdy=today();
   const up=S.milestones.filter(m=>!m.done&&m.date>=tdy).map(m=>({t:T(m),date:m.date,type:m.type||''})).concat(hbCal().filter(x=>!x.done&&x.date>=tdy).map(x=>({t:x.t,date:x.date,type:'Handbook'}))).filter(x=>!shown.has(x.date+x.t)).sort((a,b)=>a.date.localeCompare(b.date));
   const nx=up[0],nd=nx?days(nx.date):0;
-  $('#nxt').style.background='var(--'+nxC+')';$('#nxt').innerHTML=nx?`<span class="grow"><small>Next deadline</small><br><b>${esc(nx.t)}</b></span><span><small>${esc(fmt(nx.date))}${nx.type?' · '+esc(nx.type):''}</small></span><span class="dd">${nd===0?'Today':nd===1?'Tomorrow':'in '+nd+' days'}</span>`:'';
+  $('#nxt').style.background='var(--'+nxC+')';$('#nxt').innerHTML=nx?`<span class="grow"><small>Next deadline</small><br><b>${esc(nx.t)}</b></span><span><small>${esc(fmt(nx.date))}${nx.type?' · '+esc(nx.type==='Handbook'?'Digital handbook':nx.type):''}</small></span><span class="dd">${nd===0?'Today':nd===1?'Tomorrow':'in '+nd+' days'}</span>`:'';
   const wk=new Date();wk.setDate(wk.getDate()-6);const w0=ymd(wk);
   const logged=S.log.filter(x=>(x.date||'')>=w0).reduce((s,x)=>s+num(x.count),0);
   const ep=S.assess.filter(x=>x.status!=='Planned'&&!x.ep).length+S.reqs.filter(x=>x.done&&!x.ep).length+HB.filter(it=>!it.rec&&!it.six&&hbDone(it)&&!prog(it.id).ep).length;
@@ -471,7 +474,7 @@ function vHome(){
   const GSH={[G1]:'First 6 months',[GW]:'Assessments',[GM]:'Feedback and review',[GP]:'Feedback and review'};
   const grp=[];pcore.forEach(it=>{const g=GSH[it.g]||it.g;let e=grp.find(x=>(GSH[x[0]]||x[0])===g);if(!e)grp.push(e=[it.g,[]]);e[1].push(it)});
   $('#glance').innerHTML=`
-   <div class="card pg"><div class="bar" style="margin-bottom:10px"><b class="pgt">Phase ${phn} · ${pdn} of ${pcore.length} done${ovd?` · ${ovd} overdue`:''}</b><a href="#handbook" class="small">Handbook →</a></div>
+   <div class="card pg"><div class="bar" style="margin-bottom:10px"><b class="pgt">Phase ${phn} · ${pdn} of ${pcore.length} done${ovd?` · ${ovd} overdue`:''}</b><a href="#handbook" class="small">Digital handbook →</a></div>
    ${grp.map(([g,its])=>`<div class="pgr"><span>${esc(GSH[g]||g)}</span><div class="seg">${its.map(it=>`<i class="${hbDone(it)?'d':ovdue(it)?'l':''}" title="${esc((SHORT[it.id]||it.t)+(hbDone(it)?' · done':ovdue(it)?' · overdue':hbDue(it)?' · due '+fmt(hbDue(it)):''))}"></i>`).join('')}</div><span class="muted">${its.filter(hbDone).length}/${its.length}</span></div>`).join('')}
    <div class="small muted" style="margin-top:8px"><span class="k d"></span>Done <span class="k l"></span>Overdue <span class="k"></span>To do</div></div>`;
 }
@@ -494,7 +497,7 @@ function vYear(){
     const rots=S.rotations.filter(r=>String(r.start||'').startsWith(key)).sort((a,b)=>a.start.localeCompare(b.start));
     const dts=S.milestones.filter(x=>String(x.date||'').startsWith(key)).map(x=>({...x,_k:'m'})).concat(hbCal().filter(h=>String(h.date).startsWith(key)).map(h=>({id:h.id,title:h.t,date:h.date,type:'Handbook',_k:'h',done:h.done}))).sort((a,b)=>a.date.localeCompare(b.date));
     return `<div class="mo ${key===cm?'cur':''}"><h4>${m0.toLocaleDateString('en-NZ',{month:'long',year:'numeric'})}</h4>`+
-      dts.map(x=>`<span class="rb ${esc(x.type||'')}" ${x._k==='h'?`data-hbe="${esc(x.id)}" style="${x.done?'opacity:.5;text-decoration:line-through':''}"`:`data-edit="milestones|${esc(x.id)}"`} title="${esc(T(x))}"><span>${esc(T(x))}</span><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type):''}</small></span>`).join('')+
+      dts.map(x=>`<span class="rb ${esc(x.type||'')}" ${x._k==='h'?`data-hbe="${esc(x.id)}" style="${x.done?'opacity:.5;text-decoration:line-through':''}"`:`data-edit="milestones|${esc(x.id)}"`} title="${esc(T(x))}"><span>${esc(T(x))}</span><small>${esc(fmtS(x.date))}${x.type?' · '+esc(x.type==='Handbook'?'Digital handbook':x.type):''}</small></span>`).join('')+
       (dts.length&&rots.length?'<hr class="msep">':'')+
       rots.map(r=>`<span class="rb rot ${r.kind==='Formal attachment'?'formal':''}" data-edit="rotations|${esc(r.id)}" title="${esc(T(r))}"><span>${esc(T(r))}</span><small>${esc(fmtS(r.start))} – ${esc(fmtS(r.end||r.start))} · ${r.kind==='Formal attachment'?'Formal':'Learning'}</small></span>`).join('')+
       (rots.length||dts.length?'':'<span class="none">Nothing yet</span>')+`</div>`}).join('');
@@ -574,7 +577,7 @@ function vKC(){
   const sec=S.kc.filter(x=>x.stage==='Secure').length,gaps=S.kc.filter(x=>x.stage!=='Secure').length;
   $('#kcCards').innerHTML=`<div class="card"><span class="muted small">First attempt window</span><b style="font-size:22px">${esc(fmtS(addM(t0,4)))} – ${esc(fmt(addM(t0,6)))}</b><span class="small muted">Not before month 4</span></div>
    <div class="card"><span class="muted small">Level 3 needed by</span><b style="font-size:22px">${esc(fmt(addM(t0,12)))}</b><span class="small muted">Needed before on-call</span></div>
-   <div class="card"><span class="muted small">Formal first attempt</span><b>${kcFA&&hbDone(kcFA)?'Done':'Not yet'}</b><span class="small muted">Tick it in the Handbook</span></div>
+   <div class="card"><span class="muted small">Formal first attempt</span><b>${kcFA&&hbDone(kcFA)?'Done':'Not yet'}</b><span class="small muted">Tick it in Digital handbook</span></div>
    <div class="card"><span class="muted small">Secure / still to secure</span><b>${sec} / ${gaps}</b><span class="small muted">${kcT?'Your target '+esc(fmt(kcT.date)):''}</span></div>`;
   const regs=[...new Set(S.kc.map(x=>x.region||'Other'))].sort((a,b)=>(REGIONS.indexOf(a)+1||99)-(REGIONS.indexOf(b)+1||99)),stages=['Not started','First pass','Practised','Secure'];
   const rs=$('#kcReg'),ss=$('#kcStage'),rc=rs.value,sc=ss.value;
@@ -668,7 +671,7 @@ const HB=[
 {id:'s-dot',ph:0,six:1,t:'DoT review',d:'In person with your Director of Training.',tg:1},
 {id:'s-tats',ph:0,six:1,t:'TATS (recommended)',d:'Trainee Assessment of Training Sites. Recommended, not required.',tg:1},
 
-{id:'p1-rad',ph:1,g:G1,t:'Radiographer attachment',d:'1 week FTE, or 10 rostered sessions with radiographers.',due:6},
+{id:'p1-rad',ph:1,g:G1,t:'Radiographer attachment',d:'10 rostered sessions with radiographers (or 1 week FTE).',tg:10,due:6},
 {id:'p1-rep',ph:1,g:G1,t:'Report writing module',d:'The RANZCR online module. The ePortfolio date must fall inside the first 6 months.',due:6},
 {id:'p1-mri',ph:1,g:G1,t:'MRI safety education',d:'Your DoT confirms it at your first review.',due:6},
 {id:'p1-inc',ph:1,g:G1,t:'Incident reporting education',d:'Your DoT confirms it at your first review.',due:6},
@@ -752,7 +755,9 @@ const ASM={'p1-cat':()=>asP('CAT',1),'p2-cat':()=>asP('CAT',2),'p3-cat':()=>asP(
 const SIXA={'s-rpt':'Reporting assessment','s-dot':'DoT review'};
 const sixN=(id,per)=>num((prog(id).periods||{})[per])+(SIXA[id]?ASD().filter(x=>x.type===SIXA[id]&&period(x.date)===per).length:0);
 const hbAsm=it=>ASM[it.id]?ASM[it.id]():0;
-const hbCount=it=>hbAuto(it)+hbAsm(it)+num(prog(it.id).adj);
+const hbHits=it=>(prog(it.id).hits||[]);
+const hbCount=it=>hbAuto(it)+hbAsm(it)+num(prog(it.id).adj)+hbHits(it).length;
+const hbCtr=it=>!it.six&&it.g!==GE&&(it.tg>1||!!it.auto);
 const hbDone=it=>!!prog(it.id).done||(!!it.tg&&!it.six&&hbCount(it)>=it.tg)||(!it.tg&&hbAsm(it)>0);
 function addM(s,m){const d=pd(s);if(!d)return null;d.setMonth(d.getMonth()+m);return ymd(d)}
 const LINK={'p1-ana':/anatomy (exam|examination)$/i,'p1-ait':/(physics|ait).*(exam|examination)$/i};
@@ -761,13 +766,16 @@ function curPer(){const ts=set().trainingStart;return ts&&today()<ts?period(ts):
 const hbOpen={};
 function hbRow(it){
   const ok=hbDone(it),p=prog(it.id),c=hbCount(it),due=hbDue(it),dd=days(due);
+  const hs=hbHits(it),ctr=hbCtr(it);
   let chips='';
   if(it.rec)chips+='<span class="chip rec">Recommended</span> ';
   if(due&&!ok)chips+=`<span class="chip due">${it.from!=null?esc(fmtS(addM(set().trainingStart,it.from)))+' – ':'By '}${esc(fmt(due))}</span> `;
-  if(ok&&p.date)chips+=`<span class="chip ok">Done ${esc(fmtS(p.date))}</span> `;
+  if(ok&&(p.date||hs.length))chips+=`<span class="chip ok">Done ${esc(fmtS(p.date||hs[hs.length-1]))}</span> `;
   if(ok&&!it.rec&&!p.ep)chips+='<span class="chip">Add to ePortfolio</span>';
-  const pg=it.tg?`<div class="pg"><div class="prog"><b style="width:${Math.min(100,c/it.tg*100)}%"></b></div>${c.toLocaleString('en-NZ')} / ${it.tg.toLocaleString('en-NZ')}</div>`:(it.auto?`<div class="pg">${c.toLocaleString('en-NZ')} logged</div>`:'');
-  return `<div class="hi ${ok?'ok':''}"><input type="checkbox" data-hbt="${it.id}" ${ok?'checked':''} aria-label="Done"><div class="grow"><b>${esc(it.t)}</b><span class="d">${esc(it.d)}</span>${chips?`<div class="row" style="gap:6px;margin-top:4px">${chips}</div>`:''}${p.note?`<span class="d">${esc(p.note)}</span>`:''}</div>${pg}<button type="button" class="ico ghost" data-hbe="${it.id}">Update</button></div>`;
+  const st=ctr?`<span class="hstep"><button type="button" data-hbc="${it.id}|-1" aria-label="One less">−</button><button type="button" data-hbc="${it.id}|1" aria-label="One more">+</button></span>`:'';
+  const pg=it.tg?`<div class="pg"><div class="prog"><b style="width:${Math.min(100,c/it.tg*100)}%"></b></div><div class="pgn">${c.toLocaleString('en-NZ')} / ${it.tg.toLocaleString('en-NZ')}${st}</div></div>`:(it.auto||ctr?`<div class="pg"><div class="pgn">${c.toLocaleString('en-NZ')} so far${st}</div></div>`:'');
+  const hd=hs.length?`<details class="hd"><summary>${hs.length} added here · last ${esc(fmt(hs[hs.length-1]))}</summary>${hs.map((d,i)=>`<span>${i+1}. ${esc(fmt(d))}</span>`).join('')}</details>`:'';
+  return `<div class="hi ${ok?'ok':''}"><input type="checkbox" data-hbt="${it.id}" ${ok?'checked':''} aria-label="Done"><div class="grow"><b>${esc(it.t)}</b><span class="d">${esc(it.d)}</span>${chips?`<div class="row" style="gap:6px;margin-top:4px">${chips}</div>`:''}${p.note?`<span class="d">${esc(p.note)}</span>`:''}${hd}</div>${pg}<button type="button" class="ico ghost" data-hbe="${it.id}">Update</button></div>`;
 }
 function vHandbook(){
   const ph=Number(set().phase||1);
@@ -781,7 +789,7 @@ function vHandbook(){
     const open=hbOpen[n]!=null?hbOpen[n]:n===ph;let g='',h='';
     const gs=[];for(const it of items){let e=gs.find(x=>x[0]===it.g);if(!e)gs.push(e=[it.g,[]]);e[1].push(it)}
     h=gs.map(([gn,its],gi)=>{const c=GCOL[gn]||'#878787';
-      if(gn===GE){const met=its.filter(hbDone).length;return `<div class="grp" style="border-left-color:${c}"><div class="gh"><span>${esc(gn)}</span><span>${met} of ${its.length} met</span></div><div class="hi"><span class="grow small">${its[0].rec?'Recommended':'Required'} targets. Counters are in the <a href="#log">Log tab →</a></span></div></div>`}
+      if(gn===GE){const met=its.filter(hbDone).length;return `<div class="grp" style="border-left-color:${c}"><div class="gh"><span>${esc(gn)}</span><span>${met} of ${its.length} met</span></div><div class="hi"><span class="grow small">${its[0].rec?'Recommended':'Required'} targets. Counters are in the <a href="#log">Case number log →</a></span></div></div>`}
       return `<div class="grp" style="border-left-color:${c}"><div class="gh"><span>${esc(gn)}</span><span>${its.filter(hbDone).length} of ${its.length}</span></div>${its.map(hbRow).join('')}</div>`}).join('');
     return `<details class="ph" data-ph="${n}" ${open?'open':''}><summary><h2>${PHN[n][0]}</h2><span class="small muted">${PHN[n][1]}</span><span class="chip ${dn===core.length?'ok':''}">${dn} of ${core.length} done</span></summary><div class="phb">${h}</div></details>`}).join('');
   document.querySelectorAll('.ph').forEach(d=>d.addEventListener('toggle',()=>{hbOpen[d.dataset.ph]=d.open}));
@@ -791,7 +799,7 @@ function hbEdit(id){
   mod.innerHTML=`<h2>${esc(it.t)}</h2><p class="small muted" style="margin:0">${esc(it.d)}</p><form>
    <label class="tick"><input type="checkbox" name="done" ${p.done?'checked':''}> Done${it.tg?' (ticks itself when you reach the target)':''}</label>
    <label>Date done<input type="date" name="date" value="${esc(p.date||'')}"></label>
-   ${it.tg||it.auto?`<label>${it.auto?`Add to the ${auto} counted from your log (e.g. ones from before you started logging)`:'How many so far'}<input type="number" name="adj" step="1" value="${esc(p.adj??'')}"></label>`:''}
+   ${it.tg||it.auto?`<label>${it.auto?`Add to the ${auto} counted from your Case number log (e.g. ones from before you started logging)`:'How many so far'}<input type="number" name="adj" step="1" value="${esc(p.adj??'')}"></label>`:''}
    <label class="tick"><input type="checkbox" name="ep" ${p.ep?'checked':''}> In ePortfolio</label>
    <label>Note<textarea name="note" rows="2">${esc(p.note||'')}</textarea></label>
    <div class="row"><button class="pri" type="submit">Save</button><button type="button" class="ghost" data-x>Cancel</button></div></form>`;
@@ -803,8 +811,11 @@ function hbEdit(id){
 document.addEventListener('click',e=>{
   const t=e.target.closest('[data-hbt]');
   if(t){const it=HB.find(x=>x.id===t.dataset.hbt),p=Object.assign({},prog(it.id),{id:it.id});
-    if(!t.checked&&((it.tg&&hbCount(it)>=it.tg)||(!it.tg&&hbAsm(it)>0))){t.checked=true;toast('Already counted from your log or Assessments');return}
+    if(!t.checked&&((it.tg&&hbCount(it)>=it.tg)||(!it.tg&&hbAsm(it)>0))){t.checked=true;toast('Ticked automatically: the count has reached the target');return}
     p.done=t.checked;if(p.done&&!p.date)p.date=today();put('hb',p);return}
+  const hc=e.target.closest('[data-hbc]');if(hc){const [id,dl]=hc.dataset.hbc.split('|'),p=Object.assign({},prog(id),{id}),hs=[...(p.hits||[])];
+    if(dl==='1')hs.push(today());else{if(!hs.length){toast('Nothing added here to take off');return}hs.pop()}
+    p.hits=hs;put('hb',p);return}
   const ed=e.target.closest('[data-hbe]');if(ed){hbEdit(ed.dataset.hbe);return}
   const sx=e.target.closest('[data-six]');if(sx){const [id,dl]=sx.dataset.six.split('|'),per=curPer(),p=Object.assign({},prog(id),{id});
     p.periods=Object.assign({},p.periods||{});p.periods[per]=Math.max(0,num(p.periods[per])+Number(dl));put('hb',p)}
@@ -826,7 +837,7 @@ async function give(name,data){
 }
 function showText(name,data){mod.innerHTML=`<h2>${esc(name)}</h2><p class="small muted">Copy this and save it somewhere safe.</p><textarea rows="10" readonly>${esc(data)}</textarea><div class="row"><button class="pri" type="button" id="cp">Copy</button><button type="button" class="ghost" data-x>Close</button></div>`;ov.classList.add('on');
   mod.querySelector('[data-x]').onclick=close;$('#cp').onclick=()=>navigator.clipboard.writeText(data).then(()=>toast('Copied'),()=>{mod.querySelector('textarea').select()})}
-$('#csvLog').onclick=()=>give('clinical-log-'+today()+'.csv',csv([...S.log].sort((a,b)=>String(a.date).localeCompare(String(b.date))),['date','specialty','modality','activity','count','point']));
+$('#csvLog').onclick=()=>give('case-number-log-'+today()+'.csv',csv([...S.log].sort((a,b)=>String(a.date).localeCompare(String(b.date))),['date','specialty','modality','activity','count','point']));
 $('#csvAn').onclick=()=>{const o={};anRows.forEach(x=>{const k=[period(x.date),x.specialty,x.modality,x.activity].join('|');o[k]=(o[k]||0)+num(x.count)});
   give('analytics-'+today()+'.csv',csv(Object.keys(o).map(k=>{const [p,s,m,a]=k.split('|');return {period:p,specialty:s,modality:m,activity:a,count:o[k]}}),['period','specialty','modality','activity','count']))};
 
