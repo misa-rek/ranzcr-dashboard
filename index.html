@@ -167,6 +167,8 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
 .hi.ok .grow>b{text-decoration:line-through;opacity:.55}
 .hstep{display:inline-flex;gap:6px;margin-left:auto}.hstep button{min-height:36px;width:36px;padding:0;font-size:18px}
 .pgn{display:flex;align-items:center;gap:8px;margin-top:4px}
+.sixd{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute);margin-top:6px}
+.ent td{vertical-align:top;font-size:14px;line-height:1.5}.ent td:first-child{white-space:nowrap;width:1%}
 .hd{font-size:13px;color:var(--mute);margin-top:4px}.hd summary{cursor:pointer}.hd span{display:inline-block;margin:2px 12px 0 0}
 .hi .pg{flex:0 1 230px;font-size:14px;font-variant-numeric:tabular-nums}
 .chip.rec{background:var(--p3)}.chip.due{background:var(--p1)}.chip.ok{background:var(--p2)}
@@ -285,6 +287,25 @@ label.tick{display:inline-flex;align-items:center;gap:6px;font-size:14px;min-hei
     <label>Note (optional)<input name="note"></label>
     <div class="row" style="grid-column:1/-1"><button class="pri" type="submit">Add leave</button><span class="small muted" id="lvMsg"></span></div>
   </form>
+  <div class="card ent" style="margin-bottom:16px">
+    <div class="bar" style="margin-bottom:6px"><h3 style="flex:1">Your entitlements</h3><span class="small muted">Training registrar, full time</span></div>
+    <table class="stack"><thead><tr><th></th><th>NZRDA (RDA)</th><th>STONZ</th></tr></thead><tbody>
+    <tr><td><b>Annual leave</b></td><td>30 days (6 weeks) a year. Can carry over up to 2 years' worth.</td><td>6 weeks a year.</td></tr>
+    <tr><td><b>MEL</b></td><td>Up to 6 weeks a year. 12 weeks in total per training programme, counting any MEL you used as a house officer or non-training registrar. Apply at least 3 months ahead.</td><td>Up to 6 weeks a year. 12 weeks in total for your training programme, not counting MEL used before training. Apply as early as you can; answer due within 14 days.</td></tr>
+    <tr><td><b>Sick leave</b></td><td>30 working days in each of years 1–4 of service, then 9 a year from year 5, building up from year 4. Up to 8 extra days a year for minor illness, at the employer's discretion.</td><td>10 working days a year, carried over with no cap. Up to 10 discretionary days once used up.</td></tr>
+    </tbody></table>
+    <h3 style="margin:16px 0 6px">What MEL can be used for</h3>
+    <ul class="small" style="margin:0;padding-left:18px;line-height:1.7">
+      <li><b>Exams:</b> sitting them and studying for them both come out of MEL (no separate exam leave).</li>
+      <li><b>Study before an exam (STONZ):</b> 3 continuous weeks is seen as reasonable before a first attempt; up to 6 may be considered.</li>
+      <li><b>Courses and conferences:</b> college courses, conferences and study all count as MEL.</li>
+      <li><b>Observing another service:</b> up to 2 days a training year, taken from MEL.</li>
+      <li><b>Conference leave (RDA only):</b> 8 extra days and up to $6,500 a year, from registrar year 5 or 12 months after passing Part 1.</li>
+      <li><b>Not leave:</b> protected learning time (up to 4 hours a week for registrars) isn't taken from MEL.</li>
+      <li><b>Sick leave also covers</b> caring for a sick dependant (child, partner or family member).</li>
+    </ul>
+    <p class="note" style="margin:10px 0 0">From the NZRDA collective agreement (2024–2026, cl. 20, 21, 26) and the STONZ National Manual (cl. 7, 25, 26). New agreements are being settled, and the RDA sick leave wording is open to interpretation, so check with your RMO unit before relying on these.</p>
+  </div>
   <div class="bal" id="balCards"></div>
   <div class="card" id="lvList"></div>
 </section>
@@ -753,7 +774,8 @@ const ASM={'p1-cat':()=>asP('CAT',1),'p2-cat':()=>asP('CAT',2),'p3-cat':()=>asP(
  'p1-rep':()=>asN('Course / module',/report writing/i),'p1-rm':()=>asN('Course / module',/research methods/i),'p2-cult':()=>asN('Course / module',/cultur/i),
  'p1-prop':()=>asN('Research',/proposal/i)};
 const SIXA={'s-rpt':'Reporting assessment','s-dot':'DoT review'};
-const sixN=(id,per)=>num((prog(id).periods||{})[per])+(SIXA[id]?ASD().filter(x=>x.type===SIXA[id]&&period(x.date)===per).length:0);
+const sixH=(id,per)=>(prog(id).sixHits||[]).filter(x=>x.per===per);
+const sixN=(id,per)=>num((prog(id).periods||{})[per])+sixH(id,per).length+(SIXA[id]?ASD().filter(x=>x.type===SIXA[id]&&period(x.date)===per).length:0);
 const hbAsm=it=>ASM[it.id]?ASM[it.id]():0;
 const hbHits=it=>(prog(it.id).hits||[]);
 const hbCount=it=>hbAuto(it)+hbAsm(it)+num(prog(it.id).adj)+hbHits(it).length;
@@ -782,7 +804,7 @@ function vHandbook(){
   $('#hbPhase').textContent=PHN[ph][0]+' · '+PHN[ph][1];
   const per=curPer();
   $('#hbSixT').textContent=per?'This six months: '+per:'This six months';
-  $('#hbSix').innerHTML=HB.filter(it=>it.six).map(it=>{const n=sixN(it.id,per);return `<div><b>${esc(it.t)}</b><div class="small muted">${esc(it.d)}</div><div class="cnt"><b style="color:${n>=it.tg?'var(--ok)':'inherit'}">${n} / ${it.tg}</b><button type="button" data-six="${it.id}|-1" aria-label="One less">−</button><button type="button" data-six="${it.id}|1" aria-label="One more">+</button></div></div>`}).join('');
+  $('#hbSix').innerHTML=HB.filter(it=>it.six).map(it=>{const n=sixN(it.id,per);return `<div><b>${esc(it.t)}</b><div class="small muted">${esc(it.d)}</div><div class="cnt"><b style="color:${n>=it.tg?'var(--ok)':'inherit'}">${n} / ${it.tg}</b><button type="button" data-six="${it.id}|-1" aria-label="One less">−</button><button type="button" data-six="${it.id}|1" aria-label="One more">+</button></div>${sixH(it.id,per).length?`<div class="sixd">${sixH(it.id,per).map(x=>`<span>${esc(fmtS(x.d))}</span>`).join('')}</div>`:''}</div>`}).join('');
   const GCOL={[G1]:'#7F77DD',[GA]:'#D4537E',[GW]:'#378ADD',[GE]:'#BA7517',[GR]:'#1D9E75',[GM]:'#D85A30',[GX]:'#993556',[GS]:'#0F6E56',[GP]:'#5E5E5E'};
   $('#hbPhases').innerHTML=[1,2,3].map(n=>{
     const items=HB.filter(it=>it.ph===n),core=items.filter(it=>!it.rec),dn=core.filter(hbDone).length;
@@ -818,7 +840,10 @@ document.addEventListener('click',e=>{
     p.hits=hs;put('hb',p);return}
   const ed=e.target.closest('[data-hbe]');if(ed){hbEdit(ed.dataset.hbe);return}
   const sx=e.target.closest('[data-six]');if(sx){const [id,dl]=sx.dataset.six.split('|'),per=curPer(),p=Object.assign({},prog(id),{id});
-    p.periods=Object.assign({},p.periods||{});p.periods[per]=Math.max(0,num(p.periods[per])+Number(dl));put('hb',p)}
+    const hs=[...(p.sixHits||[])];
+    if(dl==='1')hs.push({d:today(),per});
+    else{let i=-1;hs.forEach((x,j)=>{if(x.per===per)i=j});if(i>=0)hs.splice(i,1);else if(num((p.periods||{})[per])>0){p.periods=Object.assign({},p.periods);p.periods[per]=num(p.periods[per])-1}else{toast('Nothing to take off');return}}
+    p.sixHits=hs;put('hb',p)}
 });
 $('#hbSet').onclick=()=>edit('settings',set(),null,['trainingStart','phase','fte']);
 
